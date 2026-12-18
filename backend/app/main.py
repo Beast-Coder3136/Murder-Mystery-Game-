@@ -15,9 +15,6 @@ app.include_router(game_router)
 @app.get("/api/cases")
 async def getCasesList( db: Session = Depends(get_db) ):
     cases = db.scalars(select(Case)).all()
-
-    # Build plain dicts explicitly: ORM objects aren't JSON-serializable,
-    # and listing fields by hand guarantees no hidden field can leak.
     return [
         {
             "id": case.id,
