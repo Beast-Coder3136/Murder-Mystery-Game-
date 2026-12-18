@@ -1,0 +1,99 @@
+# release_round: the card is in your hand from the START of that round (1 = starting card)
+slug: the-last-auction
+title: "The Last Auction"
+victim: "Arjun Mehta, 55, owner of the Mehta Gallery"
+place: "The gallery's private vault room, during the closing-night auction"
+time_window: "Between 9:00 and 9:45 pm"
+cause: "Poisoned whisky"
+
+motive_options:
+  - "He wanted full ownership of the gallery"
+  - "To hide a forgery he painted and sold"        # correct
+  - "Revenge for being fired"
+  - "To stop a hidden bidding scheme from coming out"
+
+solution:
+  killer: neil
+  motive: "To hide a forgery he painted and sold"
+  key_evidence: [E4, E5]
+
+evidence:
+  E1: {kind: routine, release_round: 1, is_key_clue: false, description: "Half-finished whisky glass beside the body. No signs of a struggle."}
+  E2: {kind: routine, release_round: 1, is_key_clue: false, description: "Vault door log, 8-10 pm: Arjun at 8:58, then Ishita Rao's keycard at 9:12. No other entries."}
+  E3: {kind: routine, release_round: 1, is_key_clue: false, description: "Floor plan: the vault has two doors, one to the main hall and one to a service corridor leading to the basement conservation lab."}
+  E4: {kind: earned, is_key_clue: true, description: "Lab record: Neil Verma left the basement lab at 9:05 and returned at 9:31."}
+  E5: {kind: earned, is_key_clue: true, description: "Statement: Ishita's vault keycard was lent to Neil Verma at about 8:50 pm."}
+  E6: {kind: routine, release_round: 2, is_key_clue: false, description: "Lab report: the painting 'Monsoon Window' in the vault is a modern forgery."}
+  E7: {kind: routine, release_round: 3, is_key_clue: false, description: "Autopsy: the poison was in the glass. Death occurred between 9:15 and 9:40 pm."}
+
+suspects:
+  dev:
+    name: "Dev Khanna"
+    age: 50
+    occupation: "Gallery co-owner"
+    relation: "Arjun's business partner"
+    personality: "Smooth, defensive, checks his watch often"
+    cover_story: "I was networking in the main hall all evening."
+    inner_state: "You are hiding a secret meeting to sell your share."   # optional; only in THIS suspect's own prompt
+  ishita:
+    name: "Ishita Rao"
+    age: 34
+    occupation: "Head curator"
+    relation: "Arjun's right hand at the gallery"
+    personality: "Precise, anxious, hates breaking rules"
+    cover_story: "I was with the donors in the main hall all night. My keycard never leaves my pocket."
+    inner_state: "You are hiding that you lent your keycard, which breaks policy."
+  neil:
+    name: "Neil Verma"
+    age: 41
+    occupation: "Art restorer"
+    relation: "Arjun's conservator for ten years"
+    personality: "Calm, polite, soft-spoken, always helpful"
+    cover_story: "I was in the basement lab all evening restoring a frame. I never went upstairs."
+    inner_state: "You are the killer. Stay calm and helpful. Never confess unless your locked facts are unlocked."
+  tara:
+    name: "Tara Sen"
+    age: 38
+    occupation: "Auctioneer"
+    relation: "Runs the gallery's auctions"
+    personality: "Theatrical, quick-witted, talks too much"
+    cover_story: "I was on stage the whole auction, except a short break."
+    inner_state: "You are hiding that you ran a planted bidder on Arjun's orders."
+  imran:
+    name: "Imran Qureshi"
+    age: 45
+    occupation: "Head of security"
+    relation: "Runs gallery security"
+    personality: "Gruff, short answers, proud of his record"
+    cover_story: "I never left the main entrance."
+    inner_state: "You are hiding that you left your post for twenty minutes."
+
+facts:
+  - {id: F1,  known_by: [dev, tara],    unlock_evidence: null, grants_evidence: null, text: "At 8:45 Dev argued with Arjun in the main hall about selling his share of the gallery."}
+  - {id: F2,  known_by: [dev],          unlock_evidence: E7,   grants_evidence: null, text: "From 9:00 to 9:40 you were in the private lounge with rival gallery owner Mr. Rathore, negotiating the sale of your share."}
+  - {id: F3,  known_by: [ishita],       unlock_evidence: E2,   grants_evidence: E5,   text: "At 8:50 you lent your vault keycard to Neil, who texted that he needed varnish from the store. Lending cards breaks policy."}
+  - {id: F4,  known_by: [ishita, tara], unlock_evidence: null, grants_evidence: null, text: "At 9:12 you were in the front row of the main hall holding a bidding paddle for a donor."}
+  - {id: F5,  known_by: [ishita],       unlock_evidence: E6,   grants_evidence: null, text: "Two weeks ago 'Monsoon Window' looked slightly different to you, but you said nothing."}
+  - {id: F6,  known_by: [ishita],       unlock_evidence: null, grants_evidence: null, text: "You found Arjun's body at 9:50 pm."}
+  - {id: F7,  known_by: [neil],         unlock_evidence: E5,   grants_evidence: null, text: "You borrowed Ishita's keycard at 8:50, telling her you needed varnish from the store."}
+  - {id: F8,  known_by: [neil],         unlock_evidence: E5,   grants_evidence: E4,   text: "You left the lab at 9:05 and returned at 9:31."}
+  - {id: F9,  known_by: [neil],         unlock_evidence: E4,   grants_evidence: null, text: "Arjun phoned you at 9:03 and asked you to come to the vault. You used Ishita's card at 9:12, knowing the corridor camera was off, and put poison in his whisky while he studied the painting."}
+  - {id: F10, known_by: [neil],         unlock_evidence: E6,   grants_evidence: null, text: "You painted the forgery of 'Monsoon Window' and secretly sold the original three months ago. Arjun found out tonight."}
+  - {id: F11, known_by: [tara],         unlock_evidence: null, grants_evidence: null, text: "Your break was 9:15 to 9:25, alone in the green room. You were on stage the rest of the time."}
+  - {id: F12, known_by: [tara],         unlock_evidence: null, grants_evidence: E5,   text: "At 8:50 you saw Ishita pass something small and shiny to Neil near the stage steps."}
+  - {id: F13, known_by: [tara],         unlock_evidence: E3,   grants_evidence: null, text: "At 9:24 you saw someone in a grey work apron in the service corridor heading toward the basement, face turned away."}
+  - {id: F14, known_by: [tara],         unlock_evidence: E6,   grants_evidence: null, text: "On Arjun's orders you ran a planted bidder to push prices up. You fear it will come out."}
+  - {id: F15, known_by: [imran],        unlock_evidence: E2,   grants_evidence: null, text: "You left your post at the main entrance from 9:10 to 9:30 to take a phone call."}
+  - {id: F16, known_by: [imran],        unlock_evidence: E3,   grants_evidence: E4,   text: "Your security console logs the basement lab door: Neil Verma's badge went out at 9:05 and back in at 9:31."}
+  - {id: F17, known_by: [imran],        unlock_evidence: null, grants_evidence: null, text: "The service corridor camera was offline for scheduled maintenance from 9:00 to 9:30."}
+
+timeline:   # used only by the Truth Replay
+  - {time: "8:45", event: "Dev and Arjun argue in the main hall"}
+  - {time: "8:50", event: "Ishita lends her keycard to Neil; Tara sees it"}
+  - {time: "8:58", event: "Arjun enters the vault with a whisky"}
+  - {time: "9:03", event: "Arjun phones the lab and asks Neil to come"}
+  - {time: "9:05", event: "Neil leaves the lab"}
+  - {time: "9:12", event: "Neil uses Ishita's card and poisons the glass; Ishita is in the front row"}
+  - {time: "9:22", event: "Neil leaves the vault by the service corridor; Tara sees him at 9:24"}
+  - {time: "9:31", event: "Neil returns to the lab"}
+  - {time: "9:50", event: "Ishita finds the body"}
