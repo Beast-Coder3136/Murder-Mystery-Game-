@@ -9,7 +9,6 @@ load_dotenv()
 
 
 DB_URL = os.getenv("DATABASE_URL")
-print(DB_URL)
 if not DB_URL:
     # Fail loudly at import/startup instead of silently defaulting to
     # localhost: that mistake would make the app talk to the wrong

@@ -4,12 +4,16 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select 
 from db.cases_models import Case
 from api.games import game_router
+from api.chat import chat_router
+from api.accuse import accuse_router
 from dotenv import load_dotenv
 load_dotenv()
 
 app = FastAPI() 
 
 app.include_router(game_router)
+app.include_router(chat_router)
+app.include_router(accuse_router)
 
 
 @app.get("/api/cases")

@@ -1,49 +1,110 @@
-from fastapi import APIRouter , Depends ,HTTPException ,responses
-from db.session import get_db
-from sqlalchemy.orm import Session 
-from sqlalchemy import select
-from pydantic import BaseModel ,Field
-from db.game_models import Difficulty  , Game ,GameEvidence , GameSuspect
-from db.cases_models import Case ,EvidenceKind , Evidence
-import json
+"""Game lifecycle routes: create, state, discard, end-round, replay.
 
-game_router = APIRouter(prefix="/api/games")
+Asking lives in chat.py; accusing lives in accuse.py.
+These routes are thin: DB creation here, everything else delegates to
+the LangGraph graph (graph/game_graph.py) with an explicit phase in
+every invoke, so they don't depend on a checkpointer being configured.
+"""
+
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from core import rules
+from db.cases_models import Case, EvidenceKind
+from db.game_models import (
+    Difficulty,
+    Game,
+    GameEvidence,
+    GameSuspect,
+    GameStatus,
+    Message,
+    MessageRole,
+)
+from db.session import get_db
+from graph.game_graph import graph as game_graph
+from graph.state import initial_state
+
+game_router = APIRouter(prefix="/api/games", tags=["games"])
+
 
 class CreateGameRequest(BaseModel):
-  case_id : int = Field()
-  difficulty : Difficulty = Field(default= Difficulty.easy)
+    case_id: int = Field()
+    difficulty: Difficulty = Field(default=Difficulty.easy)
 
-QUESTIONS_PER_ROUND = {Difficulty.easy: 8, Difficulty.hard: 6}
 
-@game_router.post("/")
-async def createGame(body : CreateGameRequest, db : Session = Depends(get_db)):
-  case = db.scalar(select(Case).where(Case.id == body.case_id))
-  if case is None:
-    raise HTTPException(status_code=404, detail="Case not found")
-  starting_evidence = [
+class DiscardRequest(BaseModel):
+    suspect_id: int
+
+
+def _config(game_id: str) -> dict:
+    return {"configurable": {"thread_id": game_id}}
+
+
+def _invoke(update: dict, game_id: str) -> dict:
+    """Run the graph once; map the nodes' ValueErrors to HTTP codes.
+
+    Nodes raise ValueError with plain messages (engine layer must not
+    know HTTP). This translator is the ONE place that mapping lives:
+    cannot-ask -> 409 (RULES.md 5), not-found -> 404, else 422.
+    """
+    try:
+        return game_graph.invoke(update, config=_config(game_id))
+    except ValueError as e:
+        message = str(e)
+        if "Cannot ask" in message:
+            status_code = 409
+        elif "not found" in message.lower():
+            status_code = 404
+        else:
+            status_code = 422
+        raise HTTPException(status_code=status_code, detail=message) from e
+
+
+@game_router.post("/", status_code=201)
+def create_game(body: CreateGameRequest, db: Session = Depends(get_db)):
+    """Create a game + suspects + starting hand, then seed graph state."""
+    case = db.scalar(select(Case).where(Case.id == body.case_id))
+    if case is None:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    starting_evidence = [
         e for e in case.evidence_items
         if e.kind == EvidenceKind.routine and e.release_round == 1
     ]
-  game = Game(
+
+    game = Game(
         case_id=case.id,
         difficulty=body.difficulty,
-        # Snapshot explicitly; don't rely on the model defaults.
-        questions_per_round=QUESTIONS_PER_ROUND[body.difficulty],
+        questions_per_round=rules.questions_for_difficulty(body.difficulty),
     )
-  game.game_suspects = [
+    game.game_suspects = [
         GameSuspect(suspect_id=suspect.id) for suspect in case.suspects
     ]
-  game.game_evidence = [
+    game.game_evidence = [
         GameEvidence(evidence_id=e.id, unlocked_in_round=1)
         for e in starting_evidence
     ]
 
-  db.add(game)
-  db.commit()  # game + suspects + hand in ONE transaction, or none
+    db.add(game)
+    db.commit()
 
-    # Briefing DTO: public fields only, built by hand (Rule 9, no leaks).
-    # Personality/cover_story stay server-side: they're prompt material.
-  return {
+    # Seed the graph thread: setup_node loads the row we just created
+    # and moves phase briefing -> interrogation.
+    game_graph.invoke(
+        initial_state(
+            game_id=str(game.id),
+            case_id=case.id,
+            difficulty=body.difficulty,
+            questions_per_round=game.questions_per_round,
+        ),
+        config=_config(str(game.id)),
+    )
+
+    return {
         "game_id": str(game.id),
         "case": {
             "slug": case.slug,
@@ -76,18 +137,24 @@ async def createGame(body : CreateGameRequest, db : Session = Depends(get_db)):
         ],
     }
 
-@game_router.get("/{id}")
-async def fetchGameState(id: str , db : Session = Depends(get_db)):
-  if id is None :
-    raise HTTPException(status_code=400 , detail= "Provide the game id ")
 
-  game : Game  = db.execute(select(Game).where(Game.id == id)).scalar_one_or_none()
-  if game is None : 
-    return responses.JSONResponse(content= {
-      "message" : "Game is not found" 
-    },
-    status_code=404)
-  return {
+@game_router.get("/{game_id}")
+def fetch_game_state(game_id: uuid.UUID, db: Session = Depends(get_db)):
+    """Public state for the Interrogation page. No hidden data (Rule 9)."""
+    game = db.get(Game, game_id)
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+
+    used = db.scalar(
+        select(func.count(Message.id)).where(
+            Message.game_id == game.id,
+            Message.round_no == game.current_round,
+            Message.role == MessageRole.detective,
+        )
+    ) or 0
+
+    return {
+        "game_id": str(game.id),
         "case": {
             "slug": game.case.slug,
             "victim": game.case.victim,
@@ -99,21 +166,100 @@ async def fetchGameState(id: str , db : Session = Depends(get_db)):
         "status": game.status.value,
         "current_round": game.current_round,
         "questions_per_round": game.questions_per_round,
-        "game_suspects" : [
-          {
-            "suspect_id" : s.suspect_id ,
-            "status" : s.status  ,
-            "discarded_in_roudn" : s.discarded_in_round ,
-          } 
-          for s  in game.game_suspects 
+        # Derived from this round's detective messages — never stored.
+        "questions_left": rules.questions_left(game.questions_per_round, used),
+        "suspects": [
+            {
+                "key": gs.suspect.key,
+                "name": gs.suspect.name,
+                "occupation": gs.suspect.occupation,
+                "relation": gs.suspect.relation,
+                "status": gs.status.value,
+                "discarded_in_round": gs.discarded_in_round,
+            }
+            for gs in game.game_suspects
         ],
         "evidence": [
             {
-                "evidence_id": e.evidence_id,
-                "unlocked_in_round": e.unlocked_in_round ,
-                "unlocked_by_fact_id" : e.unlocked_by_fact_id
+                "key": ge.evidence.key,
+                "description": ge.evidence.description,
+                "kind": ge.evidence.kind.value,
+                "is_key_clue": ge.evidence.is_key_clue,
+                "unlocked_in_round": ge.unlocked_in_round,
             }
-            for e in game.game_evidence
+            for ge in game.game_evidence
         ],
     }
 
+
+@game_router.post("/{game_id}/discard")
+def discard_suspect(game_id: uuid.UUID, body: DiscardRequest):
+    """Discard ONE suspect (rounds 1-2, max 2/round, final in v1).
+
+    Graph convention: phase=end_round + suspect_id=<target> applies one
+    discard and stays in the discard window for the next request.
+    Discarded suspects remain accusable (checked at accusation time)."""
+    result = _invoke(
+        {"game_id": str(game_id), "phase": "end_round", "suspect_id": body.suspect_id}, str(game_id)
+    )
+    return {
+        "game_id": game_id,
+        "discarded_suspect_id": body.suspect_id,
+        "discarded_this_round": result.get("discarded_this_round"),
+        "phase": result.get("phase"),
+    }
+
+
+@game_router.post("/{game_id}/end-round")
+def end_round(game_id: uuid.UUID):
+    """End the round now (forfeiting unused questions) OR confirm the
+    discard window is done — same graph path: discard_node sees
+    suspect_id=None (proceed) and continues into end_round_node, which
+    releases next round's routine cards, adds the captain's nudge if
+    nothing was earned, and advances the round (or to accusation)."""
+    result = _invoke({"game_id": str(game_id), "phase": "end_round", "suspect_id": None}, str(game_id))
+    return {
+        "game_id": game_id,
+        "phase": result.get("phase"),
+        "current_round": result.get("current_round"),
+        "routine_evidence_released_ids": result.get(
+            "routine_evidence_released_ids", []
+        ),
+        "captains_nudge": result.get("captains_nudge"),
+    }
+
+
+@game_router.get("/{game_id}/replay")
+def get_replay(game_id: uuid.UUID, db: Session = Depends(get_db)):
+    """Truth Replay — the ONLY route allowed to return solution data,
+    and only after the game has finished (RULES.md 17)."""
+    game = db.get(Game, game_id)
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+    if game.status != GameStatus.finished:
+        raise HTTPException(
+            status_code=409, detail="Replay unlocks after the accusation"
+        )
+
+    solution = game.case.solution
+    killer_ids = {s.id for s in solution.killers}
+    won = game.accusation.killer_suspect_id in killer_ids
+    suspects_by_id = {s.id: s for s in game.case.suspects}
+
+    return {
+        "game_id": str(game.id),
+        "won": won,
+        "accused": {
+            "key": suspects_by_id[game.accusation.killer_suspect_id].key,
+            "name": suspects_by_id[game.accusation.killer_suspect_id].name,
+        },
+        "killers": [
+            {"key": s.key, "name": s.name} for s in solution.killers
+        ],
+        "motive": solution.motive_option.text,
+        "key_evidence": [
+            {"key": e.key, "description": e.description}
+            for e in solution.key_evidence
+        ],
+        "timeline": solution.timeline,
+    }

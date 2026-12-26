@@ -69,7 +69,7 @@ suspects:
     inner_state: "You are hiding that you left your post for twenty minutes."
 
 facts:
-  - {id: F1,  known_by: [dev, tara],    unlock_evidence: null, grants_evidence: null, text: "At 8:45 Dev argued with Arjun in the main hall about selling his share of the gallery."}
+  - {id: F1,  known_by: [dev, tara] ,    unlock_evidence: null, grants_evidence: null, text: "At 8:45 Dev argued with Arjun in the main hall about selling his share of the gallery."}
   - {id: F2,  known_by: [dev],          unlock_evidence: E7,   grants_evidence: null, text: "From 9:00 to 9:40 you were in the private lounge with rival gallery owner Mr. Rathore, negotiating the sale of your share."}
   - {id: F3,  known_by: [ishita],       unlock_evidence: E2,   grants_evidence: E5,   text: "At 8:50 you lent your vault keycard to Neil, who texted that he needed varnish from the store. Lending cards breaks policy."}
   - {id: F4,  known_by: [ishita, tara], unlock_evidence: null, grants_evidence: null, text: "At 9:12 you were in the front row of the main hall holding a bidding paddle for a donor."}

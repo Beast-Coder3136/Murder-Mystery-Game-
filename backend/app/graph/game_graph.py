@@ -75,7 +75,7 @@ def build_graph(checkpointer=None):
     builder.add_edge("end_round", END)
     builder.add_edge("accuse", END)
 
-    return builder.compile()
+    return builder.compile(checkpointer=checkpointer or MemorySaver())
 
 
 # Shared compiled graph for the API layer to import (build once at startup).
