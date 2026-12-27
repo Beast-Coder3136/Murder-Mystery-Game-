@@ -1,4 +1,5 @@
 from fastapi import FastAPI , Depends 
+from fastapi.middleware.cors import CORSMiddleware
 from db.session import Base ,engine , get_db 
 from sqlalchemy.orm import Session
 from sqlalchemy import select 
@@ -10,6 +11,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = FastAPI() 
+
+app.add_middleware(
+   CORSMiddleware , 
+    allow_origins=["http://localhost:5173"] ,
+    allow_credentials=True,
+    allow_methods=["*"] ,
+    allow_headers=["*"],
+    )
 
 app.include_router(game_router)
 app.include_router(chat_router)
