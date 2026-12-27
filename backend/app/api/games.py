@@ -170,6 +170,7 @@ def fetch_game_state(game_id: uuid.UUID, db: Session = Depends(get_db)):
         "questions_left": rules.questions_left(game.questions_per_round, used),
         "suspects": [
             {
+                "id": gs.suspect.id,
                 "key": gs.suspect.key,
                 "name": gs.suspect.name,
                 "occupation": gs.suspect.occupation,
@@ -181,6 +182,7 @@ def fetch_game_state(game_id: uuid.UUID, db: Session = Depends(get_db)):
         ],
         "evidence": [
             {
+                "id": ge.evidence.id,
                 "key": ge.evidence.key,
                 "description": ge.evidence.description,
                 "kind": ge.evidence.kind.value,

@@ -88,13 +88,12 @@ export default function CasesPage() {
         >
           {cases.map((caseItem) => (
             <Card key={caseItem.id} className="flex h-full flex-col">
-              <CardHeader>
-                <Badge>{caseItem.slug}</Badge>
-                <CardTitle>{titleFromSlug(caseItem.slug)}</CardTitle>
+              <CardHeader> 
+                <Badge className="text-sm" >{caseItem.slug}</Badge>
               </CardHeader>
 
-              <CardContent font="normal" className="flex-1">
-                <p className="text-sm leading-relaxed text-muted-foreground">
+              <CardContent  className="flex-1">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   {PLACEHOLDER_SUMMARY}
                 </p>
               </CardContent>
