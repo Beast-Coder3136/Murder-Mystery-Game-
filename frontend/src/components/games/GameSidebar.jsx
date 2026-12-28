@@ -12,9 +12,9 @@ export default function GameSidebar({
   onOpenNotebook,
 }) {
   return (
-    <Card>
-      <CardContent font="normal">
-        <div className="flex w-full flex-col gap-4">
+    <Card className="h-full">
+      <CardContent font="normal" >
+        <div className="flex w-full flex-col gap-4  ">
           <div className="grid w-full grid-cols-3 gap-6" aria-label="Game panels">
             <Button
               type="button"

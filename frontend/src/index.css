@@ -15,9 +15,38 @@
        literal family name. Define it here so the pixel font actually
        resolves instead of silently falling back to system-ui. */
     --font-press-start-2p: "Press Start 2P", monospace;
-    background-color: #0e0d0c;
-    color-scheme: dark;
-    --radius: 0.625rem;
+  --radius: 0rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.2 0 0);
+  --chart-2: oklch(0.4 0 0);
+  --chart-3: oklch(0.6 0 0);
+  --chart-4: oklch(0.8 0 0);
+  --chart-5: oklch(0.3 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 @theme inline {
@@ -63,43 +92,38 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark-only Retro Noir theme: the light :root token block was removed
-   on purpose. All colors come from .dark (forced on <html> in index.html).
-   Palette: bg #0e0d0c, card #1c1814, text #e8dcc4, muted #8a7f6b,
-   accent (blood red, danger only) #b3261e, clue amber #c9a227.
-   Red is reserved for danger actions; amber for evidence/clue highlights. */
 .dark {
-    --background: #0e0d0c;
-    --foreground: #e8dcc4;
-    --card: #1c1814;
-    --card-foreground: #e8dcc4;
-    --popover: #1c1814;
-    --popover-foreground: #e8dcc4;
-    --primary: #e8dcc4;
-    --primary-foreground: #0e0d0c;
-    --secondary: #2a241c;
-    --secondary-foreground: #e8dcc4;
-    --muted: #1c1814;
-    --muted-foreground: #8a7f6b;
-    --accent: #2a241c;
-    --accent-foreground: #e8dcc4;
-    --destructive: #b3261e;
-    --border: #3a332a;
-    --input: #3a332a;
-    --ring: #c9a227;
-    --chart-1: #c9a227;
-    --chart-2: #b3261e;
-    --chart-3: #8a7f6b;
-    --chart-4: #5c5548;
-    --chart-5: #3a332a;
-    --sidebar: #1c1814;
-    --sidebar-foreground: #e8dcc4;
-    --sidebar-primary: #c9a227;
-    --sidebar-primary-foreground: #0e0d0c;
-    --sidebar-accent: #2a241c;
-    --sidebar-accent-foreground: #e8dcc4;
-    --sidebar-border: #3a332a;
-    --sidebar-ring: #c9a227;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.95 0 0);
+  --chart-2: oklch(0.8 0 0);
+  --chart-3: oklch(0.65 0 0);
+  --chart-4: oklch(0.5 0 0);
+  --chart-5: oklch(0.75 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {

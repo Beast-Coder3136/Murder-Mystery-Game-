@@ -3,76 +3,70 @@ import { Info } from "lucide-react";
 
 import { Button } from "@/components/ui/8bit/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/8bit/card";
+import { ScrollArea } from "@/components/ui/8bit/scroll-area";
 
 export default function ChatPanel({ gameId, suspect, messagesBySuspect, fetchMessages }) {
-  const scrollRef = useRef(null);
+  const bottomRef = useRef(null);
 
   useEffect(() => {
     if (suspect) fetchMessages(gameId, suspect.id);
   }, [gameId, suspect, fetchMessages]);
 
   // Keep the newest message in view when the list grows or suspect changes.
+  // ScrollArea owns its viewport internally, so scroll an anchor into view
+  // instead of setting scrollTop on a ref we don't control.
   useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    bottomRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
   }, [messagesBySuspect, suspect]);
 
   const messages = suspect ? (messagesBySuspect?.[suspect.key] ?? []) : [];
 
   return (
     <Card className="flex min-h-0 flex-1 flex-col">
-      <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
-        <CardTitle>{suspect ? suspect.name : "No suspect selected"}</CardTitle>
-        {/* Placeholder: suspect info view comes later, handler intentionally empty. */}
-        <Button
-          type="button"
-          size="icon"
-          variant="outline"
-          disabled={!suspect}
-          aria-label="Suspect info"
-        >
-          <Info aria-hidden="true" />
-        </Button>
-      </CardHeader>
-
-      <CardContent font="normal" className="min-h-0 flex-1">
-        <div
-          ref={scrollRef}
-          className="max-h-[60vh] space-y-3 overflow-y-auto pr-1"
+      <CardContent font="normal" className="min-h-0 flex-1 pr-1">
+        <ScrollArea
+          type="always"
           aria-label="Chat history"
+          className="h-[60vh] w-full "
         >
-          {!suspect ? (
-            <p className="text-sm text-muted-foreground">Select a suspect to begin.</p>
-          ) : messages.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No questions asked yet.</p>
-          ) : (
-            messages.map((msg, index) => (
-              <div
-                key={`${msg.role}-${index}`}
-                className={
-                  msg.role === "detective"
-                    ? "ml-auto w-fit max-w-[85%]"
-                    : "mr-auto w-fit max-w-[85%]"
-                }
-              >
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {msg.role === "detective" ? "You" : suspect.name}
-                </span>
-                <Card
+          <div className="space-y-3 pr-6 pl-3 ">
+            {!suspect ? (
+              <p className="text-xs text-muted-foreground">Select a suspect to begin.</p>
+            ) : messages.length === 0 ? (
+              <p className="text-xs text-muted-foreground">No questions asked yet.</p>
+            ) : (
+              messages.map((msg, index) => (
+                <div
+                  key={`${msg.role}-${index}`}
                   className={
                     msg.role === "detective"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-secondary-foreground"
+                      ? "ml-auto w-fit max-w-[75%]  "
+                      : "mr-auto w-fit max-w-[75%]"
                   }
                 >
-                  <CardContent font="normal" className="whitespace-pre-wrap">
-                    {msg.content}
-                  </CardContent>
-                </Card>
-              </div>
-            ))
-          )}
-        </div>
+                  <span className={`mb-1 block text-xs font-light uppercase 
+                  ${msg.role === "detective"? "text-right " : "text-left  " }
+                  `  }
+                  >
+                    {msg.role === "detective" ? "You" : suspect.name}
+                  </span>
+                  <Card
+                    className={
+                      msg.role === "detective"
+                        ? "bg-black text-muted-foreground text-xs font-normal py-1 px-0"
+                        : "bg-black text-muted-foreground text-xs font-normal py-1 px-0"
+                    }
+                  >
+                    <CardContent font="normal" className="whitespace-pre-wrap  "  >
+                      {msg.content}
+                    </CardContent>
+                  </Card>
+                </div>
+              ))
+            )}
+            <div ref={bottomRef} aria-hidden="true" />
+          </div>
+        </ScrollArea>
       </CardContent>
     </Card>
   );

@@ -15,7 +15,7 @@ export default function NotebookPanel({ gameId, suspects }) {
   }
 
   return (
-    <div className="space-y-4" aria-label="Notebook">
+    <div className="space-y-4  " aria-label="Notebook">
       {suspects.map((suspect) => {
         const claims = notebook?.[suspect.key] ?? [];
 
@@ -23,13 +23,13 @@ export default function NotebookPanel({ gameId, suspects }) {
           <section key={suspect.key} aria-label={`${suspect.name} claims`}>
             <h3 className="font-semibold">{suspect.name}</h3>
             {claims.length === 0 ? (
-              <p className="mt-1 text-sm text-muted-foreground">No claims yet.</p>
+              <p className="mt-1 text-xs text-foreground font-extralight">No claims yet.</p>
             ) : (
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+              <p className="mt-2  space-y-1 pl-5 text-xs font-light">
                 {claims.map((claim, index) => (
-                  <li key={`${suspect.key}-${index}`}>{claim}</li>
+                  <p key={`${suspect.key}-${index}`}>{claim}</p>
                 ))}
-              </ol>
+              </p>
             )}
           </section>
         );

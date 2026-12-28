@@ -48,6 +48,8 @@ class GameState(TypedDict, total=False):
 
     # --- end-of-round scratch (rounds 1 and 2 only) ---
     discarded_this_round: int            # reset to 0 each new round
+    discard_suspect_ids: list[int]       # bulk discards for this end-round request
+    discarded_suspect_ids: list[int]     # suspects actually discarded by end_round_node
     routine_evidence_released_ids: list[int]  # cards added for next round
     captains_nudge: str | None           # set iff no card was earned
 
@@ -79,6 +81,8 @@ def initial_state(
         "new_claims": [],
         "newly_granted_evidence_ids": [],
         "discarded_this_round": 0,
+        "discard_suspect_ids": [],
+        "discarded_suspect_ids": [],
         "routine_evidence_released_ids": [],
         "captains_nudge": None,
         "accused_suspect_id": None,

@@ -17,10 +17,10 @@ export default function EvidenceDrawer({
 }) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent side="left">
+      <DrawerContent side="left" className="min-w-md" >
         <DrawerHeader>
           <DrawerTitle>Evidence</DrawerTitle>
-          <DrawerDescription font="normal">
+          <DrawerDescription font="normal" className="text-xs text-foreground"  >
             Select a card to present it to the selected suspect.
           </DrawerDescription>
         </DrawerHeader>

@@ -145,6 +145,41 @@ def can_discard(*, round_no: int, discarded_this_round: int) -> bool:
     return round_no in (1, 2) and 0 <= discarded_this_round < MAX_DISCARDS_PER_ROUND
 
 
+def validate_bulk_discards(
+    *,
+    round_no: int,
+    already_discarded_this_round: int,
+    requested_ids: list[int],
+    valid_suspect_ids: set[int],
+    already_discarded_ids: set[int],
+) -> list[str]:
+    """Validate one bulk discard request for POST /end-round.
+
+    Returns error strings (empty = valid) so the route/node can reject
+    the whole request atomically — no partial discards. Discarding is
+    final in v1, but discarded suspects remain accusable later."""
+    errors: list[str] = []
+
+    if len(requested_ids) > MAX_DISCARDS_PER_ROUND:
+        errors.append(f"At most {MAX_DISCARDS_PER_ROUND} suspects may be discarded per round")
+    if len(set(requested_ids)) != len(requested_ids):
+        errors.append("Discard list contains duplicates")
+    if round_no not in (1, 2) and requested_ids:
+        errors.append("Discards are only allowed at the end of rounds 1 and 2")
+    if already_discarded_this_round + len(set(requested_ids)) > MAX_DISCARDS_PER_ROUND:
+        errors.append(f"At most {MAX_DISCARDS_PER_ROUND} suspects may be discarded per round")
+
+    unknown_ids = [sid for sid in requested_ids if sid not in valid_suspect_ids]
+    if unknown_ids:
+        errors.append(f"Suspects not in this game: {unknown_ids}")
+
+    already_ids = [sid for sid in requested_ids if sid in already_discarded_ids]
+    if already_ids:
+        errors.append(f"Suspects already discarded: {already_ids}")
+
+    return errors
+
+
 def should_give_captains_nudge(round_no: int, game_evidence: list[GameEvidence]) -> bool:
     """RULES.md 13: at the end of rounds 1 and 2, if the detective earned
     NO card this round, the captain gives a vague nudge. 'Earned' = a hand

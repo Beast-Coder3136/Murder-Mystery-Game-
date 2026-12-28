@@ -36,8 +36,10 @@ class CreateGameRequest(BaseModel):
     difficulty: Difficulty = Field(default=Difficulty.easy)
 
 
-class DiscardRequest(BaseModel):
-    suspect_id: int
+class EndRoundRequest(BaseModel):
+    discard_suspect_ids: list[int] = Field(
+        default_factory=list, max_length=2
+    )
 
 
 def _config(game_id: str) -> dict:
@@ -194,34 +196,29 @@ def fetch_game_state(game_id: uuid.UUID, db: Session = Depends(get_db)):
     }
 
 
-@game_router.post("/{game_id}/discard")
-def discard_suspect(game_id: uuid.UUID, body: DiscardRequest):
-    """Discard ONE suspect (rounds 1-2, max 2/round, final in v1).
+@game_router.post("/{game_id}/end-round")
+def end_round(game_id: uuid.UUID, body: EndRoundRequest | None = None):
+    """End the round and apply the requested bulk discards atomically.
 
-    Graph convention: phase=end_round + suspect_id=<target> applies one
-    discard and stays in the discard window for the next request.
-    Discarded suspects remain accusable (checked at accusation time)."""
+    Body: {"discard_suspect_ids": [...]} — at most 2 ids, rounds 1-2
+    only; omit the body or send [] to discard nobody. The unified
+    end_round_node validates the whole list before writing, then
+    discards, releases next round's routine cards, adds the captain's
+    nudge if nothing was earned, and advances the round (or moves to
+    accusation after round 3). Discarded suspects remain accusable.
+    """
+    discard_ids = body.discard_suspect_ids if body is not None else []
     result = _invoke(
-        {"game_id": str(game_id), "phase": "end_round", "suspect_id": body.suspect_id}, str(game_id)
+        {
+            "game_id": str(game_id),
+            "phase": "end_round",
+            "discard_suspect_ids": discard_ids,
+        },
+        str(game_id),
     )
     return {
         "game_id": game_id,
-        "discarded_suspect_id": body.suspect_id,
-        "discarded_this_round": result.get("discarded_this_round"),
-        "phase": result.get("phase"),
-    }
-
-
-@game_router.post("/{game_id}/end-round")
-def end_round(game_id: uuid.UUID):
-    """End the round now (forfeiting unused questions) OR confirm the
-    discard window is done — same graph path: discard_node sees
-    suspect_id=None (proceed) and continues into end_round_node, which
-    releases next round's routine cards, adds the captain's nudge if
-    nothing was earned, and advances the round (or to accusation)."""
-    result = _invoke({"game_id": str(game_id), "phase": "end_round", "suspect_id": None}, str(game_id))
-    return {
-        "game_id": game_id,
+        "discarded_suspect_ids": result.get("discarded_suspect_ids", []),
         "phase": result.get("phase"),
         "current_round": result.get("current_round"),
         "routine_evidence_released_ids": result.get(

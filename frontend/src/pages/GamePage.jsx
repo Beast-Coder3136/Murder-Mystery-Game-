@@ -136,7 +136,7 @@ export default function GamePage() {
   );
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-6 pb-24 lg:pb-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 pb-24 lg:pb-6">
       <header className="mb-4 flex items-center justify-between gap-4">
         <h1 className="retro text-xl font-bold text-foreground">Investigation</h1>
         <p className="text-sm text-muted-foreground">
@@ -147,7 +147,7 @@ export default function GamePage() {
       {/* Desktop: chat (wide, left) + sidebar (right) */}
       <div className="hidden flex-1 gap-6 lg:grid lg:grid-cols-[1fr_340px]">
         <section className="flex min-w-0 flex-col gap-4">{chatArea}</section>
-        <aside className="min-w-0">{sidebar}</aside>
+        <aside className="min-w-0 ">{sidebar}</aside>
       </div>
 
       {/* Mobile: chat/suspects panels + bottom tab bar; evidence/notebook are drawers */}

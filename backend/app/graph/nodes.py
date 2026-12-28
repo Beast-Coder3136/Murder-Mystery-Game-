@@ -268,57 +268,52 @@ def persist_reply_node(state: GameState) -> dict:
 
 
 # ------------------------------------------------------------ end round
-def discard_node(state: GameState) -> dict:
-    """Apply ONE discard, or pass through when the detective proceeds.
-
-    Convention (state has no dedicated field): suspect_id = target to
-    discard this request; suspect_id = None means "done discarding,
-    proceed" and routes onward to end_round_node in the same run.
-    After round 3 there is no discard window — pass straight through.
-    """
-    with SessionLocal() as db:
-        game = _load_game(db, state)
-
-        if game.current_round >= 3 or state.get("suspect_id") is None:
-            return {"phase": "end_round", "suspect_id": None}
-
-        target_id = state["suspect_id"]
-        discarded_count = db.scalar(
-            select(func.count(GameSuspect.suspect_id)).where(
-                GameSuspect.game_id == game.id,
-                GameSuspect.discarded_in_round == game.current_round,
-            )
-        ) or 0
-        if not rules.can_discard(
-            round_no=game.current_round, discarded_this_round=discarded_count
-        ):
-            raise ValueError("Cannot discard now (max 2, rounds 1-2 only)")
-
-        game_suspect = db.get(GameSuspect, (game.id, target_id))
-        if game_suspect is None:
-            raise ValueError("Suspect is not part of this game")
-        if game_suspect.status == SuspectStatus.discarded:
-            raise ValueError("Suspect already discarded")
-
-        game_suspect.status = SuspectStatus.discarded  # final in v1
-        game_suspect.discarded_in_round = game.current_round
-        db.commit()
-
-        # suspect_id intentionally stays set: route_after_discard reads it
-        # as "a discard happened this request -> END, stay in end_round".
-        return {
-            "discarded_this_round": discarded_count + 1,
-            "phase": "end_round",
-        }
-
-
 def end_round_node(state: GameState) -> dict:
-    """Close the round: release next round's routine cards, maybe the
-    captain's nudge, advance the round — or move to accusation after 3."""
+    """Atomically discard the requested suspects (max 2), release the
+    next round's routine cards, maybe add the captain's nudge, advance
+    the round — or move to accusation after round 3.
+
+    All validation happens before any write in this same transaction, so
+    an invalid bulk discard (duplicate, unknown, already discarded,
+    round 3, or >2) rejects the whole end-round request with no partial
+    discard. Discarding itself is final in v1, but discarded suspects
+    remain accusable (RULES.md 12/15).
+    """
+    requested_ids = list(state.get("discard_suspect_ids") or [])
+
     with SessionLocal() as db:
         game = _load_game(db, state)
         current_round = game.current_round
         next_round = rules.round_after(current_round)
+
+        discarded_this_round = db.scalar(
+            select(func.count(GameSuspect.suspect_id)).where(
+                GameSuspect.game_id == game.id,
+                GameSuspect.discarded_in_round == current_round,
+            )
+        ) or 0
+        already_discarded_ids = {
+            gs.suspect_id
+            for gs in game.game_suspects
+            if gs.status == SuspectStatus.discarded
+        }
+        errors = rules.validate_bulk_discards(
+            round_no=current_round,
+            already_discarded_this_round=discarded_this_round,
+            requested_ids=requested_ids,
+            valid_suspect_ids={gs.suspect_id for gs in game.game_suspects},
+            already_discarded_ids=already_discarded_ids,
+        )
+        if errors:
+            raise ValueError("; ".join(errors))
+
+        discarded_now: list[int] = []
+        suspects_by_id = {gs.suspect_id: gs for gs in game.game_suspects}
+        for suspect_id in requested_ids:
+            game_suspect = suspects_by_id[suspect_id]
+            game_suspect.status = SuspectStatus.discarded  # final in v1
+            game_suspect.discarded_in_round = current_round
+            discarded_now.append(suspect_id)
 
         released_ids: list[int] = []
         nudge: str | None = None
@@ -366,6 +361,8 @@ def end_round_node(state: GameState) -> dict:
         "phase": "interrogation" if next_round is not None else "accusation",
         "current_round": game.current_round,
         "discarded_this_round": 0,
+        "discard_suspect_ids": [],
+        "discarded_suspect_ids": discarded_now,
         "routine_evidence_released_ids": released_ids,
         "captains_nudge": nudge,
     }
@@ -436,7 +433,8 @@ def route_by_phase(state: GameState) -> str:
 
 
 def route_after_discard(state: GameState) -> str:
-    """After discard_node: a target suspect_id means a discard just
-    happened this request (stay in end_round for more discards);
-    None means the detective proceeded (continue to end_round_node)."""
+    """Backwards-compatible routing helper kept for the old discard
+    convention (suspect_id set = stay, None = proceed). The unified
+    /end-round flow no longer routes through discard_node, so the graph
+    wiring sends phase=end_round directly to end_round_node."""
     return "end" if state.get("suspect_id") is not None else "end_round"

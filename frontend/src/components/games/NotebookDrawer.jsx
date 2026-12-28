@@ -15,8 +15,8 @@ export default function NotebookDrawer({
   suspects,
 }) {
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent side="right">
+    <Drawer open={open} onOpenChange={onOpenChange}  >
+      <DrawerContent side="right" className="min-w-md" >
         <DrawerHeader>
           <DrawerTitle>Notebook</DrawerTitle>
           <DrawerDescription font="normal">

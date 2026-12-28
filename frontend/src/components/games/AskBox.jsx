@@ -34,32 +34,34 @@ export default function AskBox({
     <Card>
       <CardContent font="normal">
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <label htmlFor="ask-question" className="sr-only">
-            Question
-          </label>
-          <Textarea
-            id="ask-question"
-            className="w-full"
-            rows={3}
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder={
-              suspect ? `Ask ${suspect.name}...` : "Select a suspect first"
-            }
-            disabled={
-              !suspect || suspect.status === "discarded" || questionsLeft <= 0
-            }
-          />
+          <div className="flex justify-end gap-8 items-center" >
+            <Textarea
+              id="ask-question"
+              className="w-full"
+              rows={1}
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder={
+                suspect ? `Ask ${suspect.name}...` : "Select a suspect first"
+              }
+              disabled={
+                !suspect || suspect.status === "discarded" || questionsLeft <= 0
+              }
+            />
+            <Button disabled={!canAsk} aria-label="Ask suspect" className="cursor-pointer" >
+              {asking ? "Asking..." : "Ask"}
+            </Button>
+          </div>
 
           {presentedEvidence && (
-            <Card className="w-full">
+            <Card className="w-full bg-black py-1.5 px-0">
               <CardContent
                 font="normal"
-                className="flex items-center justify-between gap-3 text-sm"
+                className="flex items-center justify-between gap-3 text-xs "
               >
                 <p className="min-w-0">
                   <span className="font-semibold">{presentedEvidence.key}</span>{" "}
-                  <span className="text-muted-foreground">
+                  <span className="text-muted-foreground ">
                     {presentedEvidence.description}
                   </span>
                 </p>
@@ -74,19 +76,6 @@ export default function AskBox({
               </CardContent>
             </Card>
           )}
-
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">
-              {suspect
-                ? questionsLeft > 0
-                  ? `${questionsLeft} question(s) left this round.`
-                  : "No questions left this round."
-                : "Select a suspect to enable asking."}
-            </p>
-            <Button type="submit" disabled={!canAsk} aria-label="Ask suspect">
-              {asking ? "Asking..." : "Ask"}
-            </Button>
-          </div>
 
           {askError && (
             <p className="text-sm font-semibold text-destructive" role="alert">
