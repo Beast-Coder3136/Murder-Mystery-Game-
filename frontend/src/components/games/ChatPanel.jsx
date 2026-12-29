@@ -53,8 +53,8 @@ export default function ChatPanel({ gameId, suspect, messagesBySuspect, fetchMes
                   <Card
                     className={
                       msg.role === "detective"
-                        ? "bg-black text-muted-foreground text-xs font-normal py-1 px-0"
-                        : "bg-black text-muted-foreground text-xs font-normal py-1 px-0"
+                        ? "bg-card text-muted-foreground text-xs font-normal py-1 px-0"
+                        : "bg-card text-muted-foreground text-xs font-normal py-1 px-0"
                     }
                   >
                     <CardContent font="normal" className="whitespace-pre-wrap  "  >

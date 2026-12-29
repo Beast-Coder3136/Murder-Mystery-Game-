@@ -48,13 +48,13 @@ export default function AskBox({
                 !suspect || suspect.status === "discarded" || questionsLeft <= 0
               }
             />
-            <Button disabled={!canAsk} aria-label="Ask suspect" className="cursor-pointer" >
-              {asking ? "Asking..." : "Ask"}
+            <Button disabled={!canAsk} aria-label="Ask suspect" variant={"default"} className="cursor-pointer bg-primary text-primary-foreground hover:bg-accent  hover:text-accent-foreground" >
+              Ask
             </Button>
           </div>
 
           {presentedEvidence && (
-            <Card className="w-full bg-black py-1.5 px-0">
+            <Card className="w-full bg-card py-1.5 px-0">
               <CardContent
                 font="normal"
                 className="flex items-center justify-between gap-3 text-xs "

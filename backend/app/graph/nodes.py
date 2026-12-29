@@ -355,6 +355,13 @@ def end_round_node(state: GameState) -> dict:
 
             game.current_round = next_round
 
+        # Persisted on the game row (not just graph state) so the accusation
+        # gate survives restarts and cannot be forged by the client.
+        game.status = (
+            GameStatus.in_progress if next_round is not None
+            else GameStatus.accusation
+        )
+
         db.commit()
 
     return {
@@ -394,6 +401,7 @@ def accuse_node(state: GameState) -> dict:
 
         errors = rules.validate_accusation(
             round_no=game.current_round,
+            phase=game.status.value,
             already_accused=already_accused,
             accused_suspect_id=accused_id,
             valid_suspect_ids=valid_suspect_ids,

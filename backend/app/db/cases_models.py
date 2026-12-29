@@ -15,7 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from db.session import Base  # single Base, defined in session.py
+from app.db.session import Base  # single Base, defined in session.py
 
 
 def _enum_values(enum_cls: type[enum.Enum]) -> list[str]:

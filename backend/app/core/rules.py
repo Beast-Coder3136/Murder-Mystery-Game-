@@ -198,20 +198,23 @@ def should_give_captains_nudge(round_no: int, game_evidence: list[GameEvidence])
 def validate_accusation(
     *,
     round_no: int,
+    phase: str,
     already_accused: bool,
     accused_suspect_id: int,
     valid_suspect_ids: set[int],
 ) -> list[str]:
-    """RULES.md 15: exactly ONE accusation per game, only after round 3,
-    naming one suspect. No motive, no evidence cards required. Discarded
-    suspects are still valid choices — pass ALL case suspect ids in
-    valid_suspect_ids whatever their status. Returns errors (empty =
-    valid) so the route can reply 422 with everything wrong at once."""
+    """RULES.md 15: exactly ONE accusation per game, only after round 3
+    has ENDED (game status == "accusation" — set by end_round_node when
+    round 3 closes), naming one suspect. No motive, no evidence cards
+    required. Discarded suspects are still valid choices — pass ALL case
+    suspect ids in valid_suspect_ids whatever their status. Returns
+    errors (empty = valid) so the route can reply 422 with everything
+    wrong at once."""
     errors: list[str] = []
     if already_accused:
         errors.append("This game already has its one accusation")
-    if round_no != MAX_ROUNDS:
-        errors.append("Accusation is only allowed after round 3")
+    if phase != "accusation":
+        errors.append("Accusation is only allowed after round 3 ends")
     if accused_suspect_id not in valid_suspect_ids:
         errors.append("Accused suspect is not part of this case")
     return errors

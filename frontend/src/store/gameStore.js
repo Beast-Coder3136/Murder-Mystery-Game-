@@ -190,6 +190,29 @@ export const useGameStore = create((set, get) => ({
     }
   },
 
+  // POST /api/games/{game_id}/end-round { discard_suspect_ids: [...] }
+  // Atomically discards (max 2, rounds 1-2) + ends the round in one call.
+  // Returns the response on success, null on failure (error set for UI).
+  async endRound(gameId, discardSuspectIds = []) {
+    set({ loading: true, error: "" });
+
+    try {
+      const response = await apiClient.post(`/api/games/${gameId}/end-round`, {
+        discard_suspect_ids: discardSuspectIds,
+      });
+
+      await get().fetchGame(gameId);
+      set({ loading: false });
+      return response.data;
+    } catch {
+      set({
+        loading: false,
+        error: "Could not end the round. Please try again.",
+      });
+      return null;
+    }
+  },
+
   // Clear everything (e.g. leaving a finished game back to /cases).
   resetGame() {
     set({

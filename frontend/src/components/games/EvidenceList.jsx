@@ -16,15 +16,14 @@ export default function EvidenceList({ evidence, selectedKey, onSelect }) {
               onClick={() => onSelect(item.key)}
               aria-pressed={selected}
               aria-label={`Present ${item.key}: ${item.description}`}
-
               className={
                 selected
-                  ? "border-foreground bg-foreground text-background  cursor-pointer"
-                  : "hover:bg-accent cursor-pointer bg-black"
+                  ? "bg-accent text-accent-foreground  cursor-pointer "
+                  : "bg-card cursor-pointer text-card-foreground "
               }
             >
               <CardHeader>
-                <CardTitle className={selected ? "text-background" : undefined}>
+                <CardTitle className={selected ? "text-primary-foreground" : undefined}>
                   {item.key}
                   {item.is_key_clue ? " · Key clue" : ""}
                 </CardTitle>

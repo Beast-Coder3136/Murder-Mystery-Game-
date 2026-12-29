@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 
 import AskBox from "@/components/games/AskBox";
 import ChatPanel from "@/components/games/ChatPanel";
+import EndRoundPanel from "@/components/games/EndRoundPanel";
 import EvidenceDrawer from "@/components/games/EvidenceDrawer";
 import GameSidebar from "@/components/games/GameSidebar";
 import MobileTabBar from "@/components/games/MobileTabBar";
@@ -31,12 +32,16 @@ export default function GamePage() {
   const fetchGame = useGameStore((s) => s.fetchGame);
   const fetchMessages = useGameStore((s) => s.fetchMessages);
   const askSuspect = useGameStore((s) => s.askSuspect);
+  const endRound = useGameStore((s) => s.endRound);
 
   const [selectedSuspectKey, setSelectedSuspectKey] = useState(null);
   const [presentedEvidenceKey, setPresentedEvidenceKey] = useState(null);
   const [mobileTab, setMobileTab] = useState("chat"); // chat | suspects (evidence/notebook are drawers)
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
+  const [discardMode, setDiscardMode] = useState(false);
+  const [discardKeys, setDiscardKeys] = useState([]); // max 2, toggle to deselect
+  const [confirmingEndRound, setConfirmingEndRound] = useState(false);
 
   useEffect(() => {
     fetchGame(gameId);
@@ -51,9 +56,55 @@ export default function GamePage() {
     [evidence, presentedEvidenceKey],
   );
 
+  const selectedForDiscard = useMemo(
+    () => suspects.filter((s) => discardKeys.includes(s.key)),
+    [suspects, discardKeys],
+  );
+
   function handleSelectSuspect(key) {
+    if (discardMode) {
+      // Multi-toggle for discard: third click is ignored; deselect one
+      // of the two first, then another suspect can be selected.
+      setDiscardKeys((prev) => {
+        if (prev.includes(key)) return prev.filter((k) => k !== key);
+        if (prev.length >= 2) return prev;
+        return [...prev, key];
+      });
+      return; // stay on the discard panel (no jump to chat)
+    }
+
     setSelectedSuspectKey((prev) => toggle(prev, key));
     setMobileTab("chat"); // mobile auto-switch to chat; desktop ignores this
+  }
+
+  function handleStartDiscardMode() {
+    setDiscardKeys([]);
+    setDiscardMode(true);
+    setMobileTab("suspects");
+  }
+
+  function handleCancelDiscardMode() {
+    setDiscardKeys([]);
+    setDiscardMode(false);
+    setMobileTab("chat");
+  }
+
+  async function handleConfirmEndRound() {
+    setConfirmingEndRound(true);
+    try {
+      const discardIds = selectedForDiscard.map((s) => s.id);
+      const result = await endRound(gameId, discardIds);
+
+      if (result) {
+        setDiscardKeys([]);
+        setDiscardMode(false);
+        setSelectedSuspectKey(null);
+        setPresentedEvidenceKey(null);
+        setMobileTab("chat");
+      }
+    } finally {
+      setConfirmingEndRound(false);
+    }
   }
 
   function handleSelectEvidence(key) {
@@ -108,14 +159,24 @@ export default function GamePage() {
   const sidebar = (
     <GameSidebar
       suspects={suspects}
-      selectedSuspectKey={selectedSuspectKey}
+      selectedSuspectKey={discardMode ? null : selectedSuspectKey}
+      selectedSuspectKeys={discardMode ? discardKeys : undefined}
       onSelectSuspect={handleSelectSuspect}
       onOpenEvidence={handleOpenEvidence}
       onOpenNotebook={handleOpenNotebook}
+      discardMode={discardMode}
+      onEndRoundClick={handleStartDiscardMode}
     />
   );
 
-  const chatArea = (
+  const chatArea = discardMode ? (
+    <EndRoundPanel
+      selectedSuspects={selectedForDiscard}
+      onCancel={handleCancelDiscardMode}
+      onConfirm={handleConfirmEndRound}
+      confirming={confirmingEndRound}
+    />
+  ) : (
     <>
       <ChatPanel
         gameId={gameId}

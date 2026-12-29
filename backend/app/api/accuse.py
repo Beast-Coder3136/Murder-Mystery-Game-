@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from db.cases_models import Suspect
-from db.game_models import Game
+from db.game_models import Game, GameStatus
 from db.session import get_db
 from graph.game_graph import graph as game_graph
 
@@ -65,8 +65,22 @@ def accuse(game_id: uuid.UUID, body: AccuseRequest, db: Session = Depends(get_db
     if game is None:
         raise HTTPException(status_code=404, detail="Game not found")
 
+    # games.status is the authoritative gate (set by end_round_node when
+    # round 3 ends). It lives in Postgres, so it survives restarts and
+    # cannot be forged by the client — unlike a checkpointed graph phase.
+    if game.accusation is not None or game.status == GameStatus.finished:
+        raise HTTPException(
+            status_code=409,
+            detail="This game already has its one accusation",
+        )
+    if game.status != GameStatus.accusation:
+        raise HTTPException(
+            status_code=422,
+            detail="Accusation is only allowed after round 3 ends",
+        )
+
     result = _invoke(
-        {"game_id": str(game_id), "phase": "accusation", "accused_suspect_id": body.suspect_id},
+        {"game_id": str(game_id), "accused_suspect_id": body.suspect_id},
         str(game_id),
     )
 
