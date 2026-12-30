@@ -110,6 +110,7 @@ def create_game(body: CreateGameRequest, db: Session = Depends(get_db)):
         "game_id": str(game.id),
         "case": {
             "slug": case.slug,
+            "cover_image": case.cover_image,
             "victim": case.victim,
             "place": case.place,
             "time_window": case.time_window,
@@ -159,6 +160,7 @@ def fetch_game_state(game_id: uuid.UUID, db: Session = Depends(get_db)):
         "game_id": str(game.id),
         "case": {
             "slug": game.case.slug,
+            "cover_image": game.case.cover_image,
             "victim": game.case.victim,
             "place": game.case.place,
             "time_window": game.case.time_window,
@@ -177,6 +179,7 @@ def fetch_game_state(game_id: uuid.UUID, db: Session = Depends(get_db)):
                 "name": gs.suspect.name,
                 "occupation": gs.suspect.occupation,
                 "relation": gs.suspect.relation,
+                "avatar_image": gs.suspect.avatar_image,
                 "status": gs.status.value,
                 "discarded_in_round": gs.discarded_in_round,
             }
@@ -225,6 +228,41 @@ def end_round(game_id: uuid.UUID, body: EndRoundRequest | None = None):
             "routine_evidence_released_ids", []
         ),
         "captains_nudge": result.get("captains_nudge"),
+    }
+
+
+@game_router.get("/{game_id}/result")
+def get_result(game_id: uuid.UUID, db: Session = Depends(get_db)):
+    """Post-accusation outcome: who you accused, who the killer was.
+
+    Deliberately narrower than /replay (no motive/timeline/key evidence):
+    the result screen names names; the replay page tells the full story.
+    """
+    game = db.get(Game, game_id)
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+    if game.status != GameStatus.finished:
+        raise HTTPException(
+            status_code=409, detail="Result unlocks after the accusation"
+        )
+
+    suspects_by_id = {s.id: s for s in game.case.suspects}
+    killer = game.case.solution.killers[0]
+    accused = suspects_by_id[game.accusation.killer_suspect_id]
+
+    return {
+        "game_id": str(game.id),
+        "won": game.accusation.killer_suspect_id == killer.id,
+        "accused": {
+            "key": accused.key,
+            "name": accused.name,
+            "avatar_image": accused.avatar_image,
+        },
+        "actual_killer": {
+            "key": killer.key,
+            "name": killer.name,
+            "avatar_image": killer.avatar_image,
+        },
     }
 
 

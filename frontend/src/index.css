@@ -10,11 +10,6 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-    /* Press Start 2P is loaded from @fontsource/press-start-2p above.
-       retro.css reads this variable first, then falls back to the
-       literal family name. Define it here so the pixel font actually
-       resolves instead of silently falling back to system-ui. */
-    --font-press-start-2p: "Press Start 2P", monospace;
   --radius: 0rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -93,6 +88,7 @@
 }
 
 .dark {
+   --font-press-start-2p: "Press Start 2P", monospace;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

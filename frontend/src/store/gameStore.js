@@ -13,6 +13,10 @@ export const useGameStore = create((set, get) => ({
   // --- server state (from the API) ---
   game: null, // last briefing / state payload from the backend
   phase: "", // graph phase from the last response ("interrogation", ...)
+  status: "", // games.status from the API: in_progress | accusation | finished
+  result: null, // /result payload after accusation (won, accused, actual_killer)
+  accusing: false, // an /accuse call is in flight
+  accuseError: "",
   currentRound: 0,
   questionsLeft: 0,
   questionsPerRound: 0,
@@ -36,7 +40,10 @@ export const useGameStore = create((set, get) => ({
   _applyGamePayload(game) {
     set({
       game,
-      phase: game.phase ?? "",
+      // State endpoint sends games.status (in_progress/accusation/finished),
+      // not a graph phase — map it onto `phase` for the page's routing.
+      phase: game.status ?? game.phase ?? "",
+      status: game.status ?? "",
       currentRound: game.current_round ?? 0,
       questionsLeft: game.questions_left ?? game.questions_per_round ?? 0,
       questionsPerRound: game.questions_per_round ?? 0,
@@ -194,7 +201,10 @@ export const useGameStore = create((set, get) => ({
   // Atomically discards (max 2, rounds 1-2) + ends the round in one call.
   // Returns the response on success, null on failure (error set for UI).
   async endRound(gameId, discardSuspectIds = []) {
-    set({ loading: true, error: "" });
+    // NOTE: do NOT set loading=true here. fetchGame() below guards on it
+    // (returns early while loading), which would silently skip the resync
+    // and leave the UI showing the old round until a manual reload.
+    set({ error: "" });
 
     try {
       const response = await apiClient.post(`/api/games/${gameId}/end-round`, {
@@ -202,14 +212,56 @@ export const useGameStore = create((set, get) => ({
       });
 
       await get().fetchGame(gameId);
-      set({ loading: false });
       return response.data;
     } catch {
       set({
-        loading: false,
         error: "Could not end the round. Please try again.",
       });
       return null;
+    }
+  },
+
+  // POST /api/games/{game_id}/accuse { suspect_id }
+  // -> { won, phase: "finished", replay_available }
+  // Returns true on success so the page can swap to the result panel.
+  async accuse(gameId, suspectId) {
+    if (get().accusing) return false;
+
+    set({ accusing: true, accuseError: "" });
+
+    try {
+      await apiClient.post(`/api/games/${gameId}/accuse`, {
+        suspect_id: suspectId,
+      });
+
+      // Resync state (status -> finished) + the /result payload.
+      await Promise.all([get().fetchGame(gameId), get().fetchResult(gameId)]);
+      set({ accusing: false });
+      return true;
+    } catch (err) {
+      const status = err.response?.status;
+      const message =
+        status === 409
+          ? "This game already has its one accusation."
+          : status === 422
+            ? "Accusation is only allowed after round 3 ends."
+            : "Could not accuse right now. Please try again.";
+
+      set({ accusing: false, accuseError: message });
+      return false;
+    }
+  },
+
+  // GET /api/games/{game_id}/result
+  // -> { won, accused: {key, name, avatar_image},
+  //      actual_killer: {key, name, avatar_image} }  (409 until finished)
+  async fetchResult(gameId) {
+    try {
+      const response = await apiClient.get(`/api/games/${gameId}/result`);
+      set({ result: response.data });
+    } catch {
+      // Best-effort: result panel stays empty until the game is finished.
+      set({ result: null });
     }
   },
 
@@ -218,6 +270,10 @@ export const useGameStore = create((set, get) => ({
     set({
       game: null,
       phase: "",
+      status: "",
+      result: null,
+      accusing: false,
+      accuseError: "",
       currentRound: 0,
       questionsLeft: 0,
       questionsPerRound: 0,

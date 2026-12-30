@@ -13,7 +13,7 @@ MAX_DISCARDS_PER_ROUND = 2
 
 
 # value onto the game at creation.
-QUESTIONS_PER_ROUND = {"easy": 8, "hard": 6}
+QUESTIONS_PER_ROUND = {"easy": 8, "normal": 7 , "hard" : 6 }
 
 
 def questions_for_difficulty(difficulty: Difficulty | str) -> int:

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
+import AccusationPanel from "@/components/games/AccusationPanel";
 import AskBox from "@/components/games/AskBox";
 import ChatPanel from "@/components/games/ChatPanel";
 import EndRoundPanel from "@/components/games/EndRoundPanel";
@@ -8,6 +9,7 @@ import EvidenceDrawer from "@/components/games/EvidenceDrawer";
 import GameSidebar from "@/components/games/GameSidebar";
 import MobileTabBar from "@/components/games/MobileTabBar";
 import NotebookDrawer from "@/components/games/NotebookDrawer";
+import ResultPanel from "@/components/games/ResultPanel";
 import { useGameStore } from "@/store/gameStore";
 import "@/components/ui/8bit/styles/retro.css";
 
@@ -20,6 +22,10 @@ export default function GamePage() {
   const { gameId } = useParams();
 
   const game = useGameStore((s) => s.game);
+  const status = useGameStore((s) => s.status);
+  const result = useGameStore((s) => s.result);
+  const accusing = useGameStore((s) => s.accusing);
+  const accuseError = useGameStore((s) => s.accuseError);
   const suspects = useGameStore((s) => s.suspects);
   const evidence = useGameStore((s) => s.evidence);
   const currentRound = useGameStore((s) => s.currentRound);
@@ -33,6 +39,8 @@ export default function GamePage() {
   const fetchMessages = useGameStore((s) => s.fetchMessages);
   const askSuspect = useGameStore((s) => s.askSuspect);
   const endRound = useGameStore((s) => s.endRound);
+  const accuse = useGameStore((s) => s.accuse);
+  const fetchResult = useGameStore((s) => s.fetchResult);
 
   const [selectedSuspectKey, setSelectedSuspectKey] = useState(null);
   const [presentedEvidenceKey, setPresentedEvidenceKey] = useState(null);
@@ -46,6 +54,12 @@ export default function GamePage() {
   useEffect(() => {
     fetchGame(gameId);
   }, [gameId, fetchGame]);
+
+  // Finished games (e.g. reopened after accusation): load the verdict.
+  const isFinished = status === "finished";
+  useEffect(() => {
+    if (isFinished && !result) fetchResult(gameId);
+  }, [isFinished, result, gameId, fetchResult]);
 
   const selectedSuspect = useMemo(
     () => suspects.find((s) => s.key === selectedSuspectKey) ?? null,
@@ -62,6 +76,14 @@ export default function GamePage() {
   );
 
   function handleSelectSuspect(key) {
+    if (status === "accusation") {
+      // Accusation: single-select the one suspect to accuse (discarded
+      // suspects included — still accusable). Clicking again deselects.
+      setSelectedSuspectKey((prev) => toggle(prev, key));
+      setMobileTab("chat");
+      return;
+    }
+
     if (discardMode) {
       // Multi-toggle for discard: third click is ignored; deselect one
       // of the two first, then another suspect can be selected.
@@ -121,17 +143,24 @@ export default function GamePage() {
     setNotebookOpen(true);
   }
 
+  async function handleAccuse(suspectId) {
+    const ok = await accuse(gameId, suspectId);
+    if (ok) {
+      setPresentedEvidenceKey(null);
+      setMobileTab("chat");
+    }
+    return ok;
+  }
+
   async function handleAsk(question) {
     if (!selectedSuspect) return false;
-
+     setPresentedEvidenceKey(null);
     const ok = await askSuspect({
       gameId,
       suspectId: selectedSuspect.id,
       question,
       presentedEvidenceId: presentedEvidence?.id ?? null,
-    });
-
-    if (ok) setPresentedEvidenceKey(null); // chip clears after success
+    }); // chip clears after success
     return ok;
   }
 
@@ -156,6 +185,8 @@ export default function GamePage() {
     );
   }
 
+  const isAccusation = status === "accusation";
+
   const sidebar = (
     <GameSidebar
       suspects={suspects}
@@ -165,11 +196,21 @@ export default function GamePage() {
       onOpenEvidence={handleOpenEvidence}
       onOpenNotebook={handleOpenNotebook}
       discardMode={discardMode}
+      hideEndRound={isAccusation || isFinished}
       onEndRoundClick={handleStartDiscardMode}
     />
   );
 
-  const chatArea = discardMode ? (
+  const chatArea = isFinished ? (
+    <ResultPanel gameId={gameId} result={result} />
+  ) : isAccusation ? (
+    <AccusationPanel
+      suspect={selectedSuspect}
+      onAccuse={handleAccuse}
+      accusing={accusing}
+      accuseError={accuseError}
+    />
+  ) : discardMode ? (
     <EndRoundPanel
       selectedSuspects={selectedForDiscard}
       onCancel={handleCancelDiscardMode}
@@ -200,9 +241,9 @@ export default function GamePage() {
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 pb-24 lg:pb-6">
       <header className="mb-4 flex items-center justify-between gap-4">
         <h1 className="retro text-xl font-bold text-foreground">Investigation</h1>
-        <p className="text-sm text-muted-foreground">
-          Round {currentRound || "—"} · Questions left: {questionsLeft}
-        </p>
+        <div className="retro  text-xs text-muted-foreground">
+          Round {currentRound || "—"}· Questions left : {questionsLeft}
+        </div>
       </header>
 
       {/* Desktop: chat (wide, left) + sidebar (right) */}

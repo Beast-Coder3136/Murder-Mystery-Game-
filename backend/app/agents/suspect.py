@@ -17,7 +17,11 @@ class SuspectReply(BaseModel):
     """The only shape a suspect reply may have (IDs, not text — Rule 3)."""
 
     answer: str = Field(
-        description="The suspect's reply, in character and brief."
+        description=(
+            "The suspect's reply, in character. HARD LIMIT: at most 2 "
+            "sentences and at most 40 words. Answer the question asked "
+            "and stop — do not narrate extra scenes or backstory."
+        )
     )
     used_fact_ids: list[str] = Field(
         default_factory=list,

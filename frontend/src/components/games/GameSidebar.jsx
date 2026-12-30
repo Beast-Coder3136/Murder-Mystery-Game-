@@ -12,6 +12,7 @@ export default function GameSidebar({
   onOpenEvidence,
   onOpenNotebook,
   discardMode = false,
+  hideEndRound = false,
   onEndRoundClick,
 }) {
   return (
@@ -44,7 +45,7 @@ export default function GameSidebar({
               size="icon"
               onClick={onOpenNotebook}
               aria-label="Notebook"
-              className="flex min-h-13 w-full items-center justify-center border-border bg-card text-card-foreground hover:bg-foreground hover:text-background"
+              className=" flex min-h-13 w-full items-center justify-center border-border bg-card text-card-foreground hover:bg-foreground hover:text-background"
             >
               <NotebookPen aria-hidden="true" />
             </Button>
@@ -57,7 +58,7 @@ export default function GameSidebar({
               onSelect={onSelectSuspect}
             />
 
-            {!discardMode && (
+            {!discardMode && !hideEndRound && (
               <Button
                 type="button"
                 onClick={onEndRoundClick}

@@ -25,12 +25,14 @@ def get_chat_model() -> ChatGoogleGenerativeAI:
     Reads GOOGLE_API_KEY from the environment automatically (langchain
     convention) — the key is never written in code. If it's missing,
     this raises a clear error HERE instead of failing mid-question.
-    Temperature 0.7: enough variation for in-character replies without
-    the suspect wildly improvising new facts.
+    Temperature 0.5: less rambling than 0.7 while replies still vary.
+    max_output_tokens caps the whole structured reply (answer + claims
+    JSON): without it Gemini defaults to long, slow answers.
     """
     return ChatGoogleGenerativeAI(
         model=os.getenv("GEMINI_MODEL", DEFAULT_MODEL),
-        temperature=0.7,
+        temperature=0.5,
+        max_output_tokens=220,
     )
 
 

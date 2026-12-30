@@ -18,6 +18,7 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload, selectinload
 
 from agents.suspect import ask_suspect
 from core import rules
@@ -124,10 +125,30 @@ def interrogate_node(state: GameState) -> dict:
     if not question:
         raise ValueError("question is required")
     with SessionLocal() as db:
-        game = _load_game(db,  state)
-        game_suspect = db.get(GameSuspect, (game.id, suspect_id))
+        # ONE eager-loaded query replaces the old chain of db.get() calls:
+        # game + game_suspects (with suspect.facts) + game_evidence arrive
+        # together, so status/facts/hand are in memory — no lazy loads.
+        game = db.scalar(
+            select(Game)
+            .where(Game.id == _game_id(state))
+            .options(
+                selectinload(Game.game_suspects)
+                .joinedload(GameSuspect.suspect)
+                .selectinload(Suspect.facts),
+                selectinload(Game.game_evidence),
+            )
+        )
+        if game is None:
+            raise ValueError(f"Game not found: {state.get('game_id')}")
+
+        game_suspect = next(
+            (gs for gs in game.game_suspects if gs.suspect_id == suspect_id), None
+        )
         if game_suspect is None:
             raise ValueError("Suspect is not part of this game")
+        suspect = game_suspect.suspect
+        if suspect is None:
+            raise ValueError("Suspect not found")
 
         used = _detective_question_count(db, game.id, game.current_round)
         if not rules.can_ask(
@@ -138,18 +159,16 @@ def interrogate_node(state: GameState) -> dict:
             raise ValueError("Cannot ask: suspect discarded or no questions left")
 
         presented_id = state.get("presented_evidence_id")
-        if not rules.can_present_card(presented_id, _owned_evidence_ids(db, game.id)):
+        owned_ids = {ge.evidence_id for ge in game.game_evidence}
+        if not rules.can_present_card(presented_id, owned_ids):
             raise ValueError("Evidence card is not in the detective's hand")
-
-        suspect = db.get(Suspect, suspect_id)
-        if suspect is None:
-            raise ValueError("Suspect not found")
 
         claim_texts = list(
             db.scalars(
                 select(Claim.text)
                 .where(Claim.game_id == game.id, Claim.suspect_id == suspect_id)
-                .order_by(Claim.id)
+                .order_by(Claim.id.desc())
+                .limit(10)
             )
         )
         recent_rows = list(

@@ -88,17 +88,14 @@ export default function CasesPage() {
         >
           {cases.map((caseItem) => (
             <Card key={caseItem.id} className="flex h-full flex-col">
-              <CardHeader> 
+              <CardHeader>
                 <Badge className="text-sm" >{caseItem.slug}</Badge>
               </CardHeader>
 
-              <CardContent  className="flex-1">
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {PLACEHOLDER_SUMMARY}
-                </p>
+              <CardContent className="flex-1">
+              
               </CardContent>
-
-              <CardFooter className="justify-end">
+              <div className="px-4" >
                 <Button
                   type="button"
                   onClick={() => navigate(`/setup/${caseItem.id}`)}
@@ -106,7 +103,7 @@ export default function CasesPage() {
                 >
                   Play
                 </Button>
-              </CardFooter>
+              </div>
             </Card>
           ))}
         </section>

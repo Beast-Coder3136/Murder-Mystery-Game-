@@ -40,7 +40,7 @@ export default function EndRoundPanel({
                       />
                     </Avatar> */}
                     <img
-                      src={DEFAULT_AVATAR}
+                      src={suspect.avatar_image || DEFAULT_AVATAR}
                       className="pixelated aspect-square w-full object-cover"
                     />
                     <span className="retro text-center text-sm font-semibold">

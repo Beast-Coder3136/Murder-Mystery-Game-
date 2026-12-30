@@ -1,99 +1,117 @@
-# release_round: the card is in your hand from the START of that round (1 = starting card)
-slug: the-last-auction
-title: "The Last Auction"
-victim: "Arjun Mehta, 55, owner of the Mehta Gallery"
-place: "The gallery's private vault room, during the closing-night auction"
-time_window: "Between 9:00 and 9:45 pm"
-cause: "Poisoned whisky"
+slug: dead-air
+title: "Dead Air"
+victim: "Kabir Sethi, 47, host of the late-night radio show 'Night Line'"
+place: "Studio A, Saaz 98.4 FM, during the station's anniversary party"
+time_window: "Between 10:00 and 11:00 pm"
+cause: "Strangled with a headphone cable"
 
 motive_options:
-  - "He wanted full ownership of the gallery"
-  - "To hide a forgery he painted and sold"        # correct
-  - "Revenge for being fired"
-  - "To stop a hidden bidding scheme from coming out"
+  - "He had taken over someone's prime-time slot"
+  - "To stop the station's fake listener figures being read on air"   # correct
+  - "To bury a complaint that would cost them their job"
+  - "To stop secret recordings of colleagues being exposed"
 
 solution:
-  killer: neil
-  motive: "To hide a forgery he painted and sold"
-  key_evidence: [E4, E5]
+  killer: vikram
+  motive: "To stop the station's fake listener figures being read on air"
+  key_evidence: [E9, E12, E14, E15]
 
 evidence:
-  E1: {kind: routine, release_round: 1, is_key_clue: false, description: "Half-finished whisky glass beside the body. No signs of a struggle."}
-  E2: {kind: routine, release_round: 1, is_key_clue: false, description: "Vault door log, 8-10 pm: Arjun at 8:58, then Ishita Rao's keycard at 9:12. No other entries."}
-  E3: {kind: routine, release_round: 1, is_key_clue: false, description: "Floor plan: the vault has two doors, one to the main hall and one to a service corridor leading to the basement conservation lab."}
-  E4: {kind: earned, is_key_clue: true, description: "Lab record: Neil Verma left the basement lab at 9:05 and returned at 9:31."}
-  E5: {kind: earned, is_key_clue: true, description: "Statement: Ishita's vault keycard was lent to Neil Verma at about 8:50 pm."}
-  E6: {kind: routine, release_round: 2, is_key_clue: false, description: "Lab report: the painting 'Monsoon Window' in the vault is a modern forgery."}
-  E7: {kind: routine, release_round: 3, is_key_clue: false, description: "Autopsy: the poison was in the glass. Death occurred between 9:15 and 9:40 pm."}
+  E1:  {kind: routine, release_round: 1, is_key_clue: false, description: "A letter on the studio shelf in Rhea's handwriting: 'I can't watch you do this. I'm done.'"}   # red herring
+  E2:  {kind: routine, release_round: 1, is_key_clue: false, description: "Studio A door log, 9:30-10:45: Kabir in at 9:50, Rhea Malhotra's card at 10:32. No other entries."}
+  E3:  {kind: routine, release_round: 1, is_key_clue: false, description: "Listeners heard Kabir on air until 10:45, then silence. Sameer reported the body at 10:50."}
+  E4:  {kind: routine, release_round: 1, is_key_clue: false, description: "On the desk: throat lozenges, used tissues and a mug of kadha. Kabir had a heavy cold."}   # easy to ignore
+  E5:  {kind: routine, release_round: 2, is_key_clue: false, description: "Floor plan: Studio A has a second door to the record library, with no card reader. That door frame was painted blue at 9:30 and stayed wet."}
+  E6:  {kind: routine, release_round: 2, is_key_clue: false, description: "Kabir's cue sheet, last line circled: '10:50, read the real number.'"}
+  E7:  {kind: routine, release_round: 2, is_key_clue: false, description: "Party photo, 10:45: Vikram Bhatia giving a toast in front of thirty guests."}   # fake-strong alibi
+  E8:  {kind: routine, release_round: 3, is_key_clue: false, description: "Autopsy: strangled with the headphone cable. Death between 10:00 and 10:45, cannot be narrowed."}
+  E9:  {kind: earned, is_key_clue: true,  description: "Rhea's account: at 10:32 Kabir lay slumped and still while his voice was playing on air."}
+  E10: {kind: earned, is_key_clue: true,  description: "Studio B session file: Sameer's voice recording runs unbroken from 10:06 to 10:24."}
+  E11: {kind: earned, is_key_clue: true,  description: "Meera's account: Kabir was hoarse before the songs. From 10:18 his cold was gone."}
+  E12: {kind: earned, is_key_clue: true,  description: "Playout log: at 10:16 an old rehearsal take was queued on the Studio A terminal and aired 10:18-10:45. It needs the admin password, known only to Sameer, Rhea and Vikram."}
+  E13: {kind: earned, is_key_clue: true,  description: "Gate camera: Rhea is at the ground-floor gate from 10:09 to 10:19."}
+  E14: {kind: earned, is_key_clue: true,  description: "Nadia's unbroken video from 10:00, with her voice on it: Vikram first walks onto the terrace at 10:20."}
+  E15: {kind: earned, is_key_clue: true,  description: "Video close-up: a fresh blue smear on Vikram's right cuff as he arrives."}
+  E16: {kind: earned, is_key_clue: false, description: "Rhea's account: at 9:55 Nadia had wet blue paint on her palm."}   # red herring
 
 suspects:
-  dev:
-    name: "Dev Khanna"
-    age: 50
-    occupation: "Gallery co-owner"
-    relation: "Arjun's business partner"
-    personality: "Smooth, defensive, checks his watch often"
-    cover_story: "I was networking in the main hall all evening."
-    inner_state: "You are hiding a secret meeting to sell your share."   # optional; only in THIS suspect's own prompt
-  ishita:
-    name: "Ishita Rao"
-    age: 34
-    occupation: "Head curator"
-    relation: "Arjun's right hand at the gallery"
-    personality: "Precise, anxious, hates breaking rules"
-    cover_story: "I was with the donors in the main hall all night. My keycard never leaves my pocket."
-    inner_state: "You are hiding that you lent your keycard, which breaks policy."
-  neil:
-    name: "Neil Verma"
-    age: 41
-    occupation: "Art restorer"
-    relation: "Arjun's conservator for ten years"
-    personality: "Calm, polite, soft-spoken, always helpful"
-    cover_story: "I was in the basement lab all evening restoring a frame. I never went upstairs."
-    inner_state: "You are the killer. Stay calm and helpful. Never confess unless your locked facts are unlocked."
-  tara:
-    name: "Tara Sen"
-    age: 38
-    occupation: "Auctioneer"
-    relation: "Runs the gallery's auctions"
-    personality: "Theatrical, quick-witted, talks too much"
-    cover_story: "I was on stage the whole auction, except a short break."
-    inner_state: "You are hiding that you ran a planted bidder on Arjun's orders."
-  imran:
-    name: "Imran Qureshi"
-    age: 45
-    occupation: "Head of security"
-    relation: "Runs gallery security"
-    personality: "Gruff, short answers, proud of his record"
-    cover_story: "I never left the main entrance."
-    inner_state: "You are hiding that you left your post for twenty minutes."
+  rhea:
+    name: "Rhea Malhotra"
+    age: 29
+    occupation: "Show producer"
+    relation: "Built 'Night Line' with Kabir"
+    personality: "Sharp, impatient, answers questions with questions"
+    cover_story: "I was down at the party all evening. I didn't go near the studio."
+    inner_state: "You are hiding that you went into Studio A during the show."
+  sameer:
+    name: "Sameer Joshi"
+    age: 36
+    occupation: "Sound engineer"
+    relation: "Ran Kabir's console for four years"
+    personality: "Sarcastic, tired, over-explains technical things"
+    cover_story: "I was at the console the whole hour. He sounded fine right to the end."
+    inner_state: "You are hiding that you left the console to do paid work for a rival station."
+  meera:
+    name: "Meera Kapoor"
+    age: 42
+    occupation: "Radio host"
+    relation: "Held the late-night slot before Kabir"
+    personality: "Proud, bitter, very observant"
+    cover_story: "I left the building at 9:45."
+    inner_state: "You are hiding that you never left. You sat in your car and listened."
+  nadia:
+    name: "Nadia Khan"
+    age: 23
+    occupation: "Research intern"
+    relation: "Did Kabir's research"
+    personality: "Nervous, eager to please, avoids talking about her phone"
+    cover_story: "I was on the terrace all night."
+    inner_state: "You are hiding that you secretly film colleagues and sell clips."
+  vikram:
+    name: "Vikram Bhatia"
+    age: 52
+    occupation: "Station manager"
+    relation: "Hired Kabir and calls him a brother"
+    personality: "Warm, generous, unhurried, always offers to help"
+    cover_story: "I was on the terrace with thirty people. We all heard Kabir on the speakers."
+    inner_state: "You are the killer. Stay warm and helpful. Point gently at others using only what you know. Never confess."
 
 facts:
-  - {id: F1,  known_by: [dev, tara] ,    unlock_evidence: null, grants_evidence: null, text: "At 8:45 Dev argued with Arjun in the main hall about selling his share of the gallery."}
-  - {id: F2,  known_by: [dev],          unlock_evidence: E7,   grants_evidence: null, text: "From 9:00 to 9:40 you were in the private lounge with rival gallery owner Mr. Rathore, negotiating the sale of your share."}
-  - {id: F3,  known_by: [ishita],       unlock_evidence: E2,   grants_evidence: E5,   text: "At 8:50 you lent your vault keycard to Neil, who texted that he needed varnish from the store. Lending cards breaks policy."}
-  - {id: F4,  known_by: [ishita, tara], unlock_evidence: null, grants_evidence: null, text: "At 9:12 you were in the front row of the main hall holding a bidding paddle for a donor."}
-  - {id: F5,  known_by: [ishita],       unlock_evidence: E6,   grants_evidence: null, text: "Two weeks ago 'Monsoon Window' looked slightly different to you, but you said nothing."}
-  - {id: F6,  known_by: [ishita],       unlock_evidence: null, grants_evidence: null, text: "You found Arjun's body at 9:50 pm."}
-  - {id: F7,  known_by: [neil],         unlock_evidence: E5,   grants_evidence: null, text: "You borrowed Ishita's keycard at 8:50, telling her you needed varnish from the store."}
-  - {id: F8,  known_by: [neil],         unlock_evidence: E5,   grants_evidence: E4,   text: "You left the lab at 9:05 and returned at 9:31."}
-  - {id: F9,  known_by: [neil],         unlock_evidence: E4,   grants_evidence: null, text: "Arjun phoned you at 9:03 and asked you to come to the vault. You used Ishita's card at 9:12, knowing the corridor camera was off, and put poison in his whisky while he studied the painting."}
-  - {id: F10, known_by: [neil],         unlock_evidence: E6,   grants_evidence: null, text: "You painted the forgery of 'Monsoon Window' and secretly sold the original three months ago. Arjun found out tonight."}
-  - {id: F11, known_by: [tara],         unlock_evidence: null, grants_evidence: null, text: "Your break was 9:15 to 9:25, alone in the green room. You were on stage the rest of the time."}
-  - {id: F12, known_by: [tara],         unlock_evidence: null, grants_evidence: E5,   text: "At 8:50 you saw Ishita pass something small and shiny to Neil near the stage steps."}
-  - {id: F13, known_by: [tara],         unlock_evidence: E3,   grants_evidence: null, text: "At 9:24 you saw someone in a grey work apron in the service corridor heading toward the basement, face turned away."}
-  - {id: F14, known_by: [tara],         unlock_evidence: E6,   grants_evidence: null, text: "On Arjun's orders you ran a planted bidder to push prices up. You fear it will come out."}
-  - {id: F15, known_by: [imran],        unlock_evidence: E2,   grants_evidence: null, text: "You left your post at the main entrance from 9:10 to 9:30 to take a phone call."}
-  - {id: F16, known_by: [imran],        unlock_evidence: E3,   grants_evidence: E4,   text: "Your security console logs the basement lab door: Neil Verma's badge went out at 9:05 and back in at 9:31."}
-  - {id: F17, known_by: [imran],        unlock_evidence: null, grants_evidence: null, text: "The service corridor camera was offline for scheduled maintenance from 9:00 to 9:30."}
+  # Rhea
+  - {id: F1,  known_by: [rhea, sameer],  unlock_evidence: null, grants_evidence: null, text: "At 9:45 Kabir and Rhea argued outside Studio A. Rhea said, 'Don't do it on air.'"}
+  - {id: F2,  known_by: [rhea],          unlock_evidence: E1,   grants_evidence: null, text: "You wrote the letter because Kabir planned to expose the station's inflated listener figures, and you feared everyone would lose their jobs."}
+  - {id: F3,  known_by: [rhea],          unlock_evidence: E2,   grants_evidence: E9,   text: "At 10:32 you opened Studio A. Kabir was slumped over the desk, not moving, while his voice played on air. You thought he was asleep with a tape running, left your letter and walked out."}
+  - {id: F4,  known_by: [rhea],          unlock_evidence: E12,  grants_evidence: E13,  text: "From 10:09 to 10:19 you were at the ground-floor gate sorting out the cake delivery, in view of the gate camera."}
+  - {id: F5,  known_by: [rhea],          unlock_evidence: E5,   grants_evidence: E16,  text: "At 9:55 you noticed wet blue paint on Nadia's palm."}
+  # Sameer
+  - {id: F6,  known_by: [meera, sameer], unlock_evidence: null, grants_evidence: null, text: "Last week Meera said Kabir would regret taking her slot."}
+  - {id: F7,  known_by: [sameer],        unlock_evidence: null, grants_evidence: null, text: "Last month Kabir reported you for sleeping on shift."}
+  - {id: F8,  known_by: [sameer],        unlock_evidence: E9,   grants_evidence: E10,  text: "You left the console at 10:05. From 10:06 to 10:24 you recorded voice-overs for a rival station in Studio B, and stayed there until 10:48."}
+  - {id: F9,  known_by: [sameer],        unlock_evidence: E11,  grants_evidence: E12,  text: "After the body was found you saw in the playout log that a rehearsal take was queued at 10:16. You stayed silent because you had been away."}
+  # Meera
+  - {id: F10, known_by: [meera],         unlock_evidence: E4,   grants_evidence: E11,  text: "You listened from your car. Before the songs Kabir was hoarse and sniffing. When his voice returned at 10:18, the cold was gone."}
+  # Nadia
+  - {id: F11, known_by: [nadia],         unlock_evidence: E5,   grants_evidence: null, text: "At 9:35 you leaned on the wet library door frame while fetching a record for Kabir."}
+  - {id: F12, known_by: [nadia],         unlock_evidence: E6,   grants_evidence: null, text: "Kabir asked you to pull the real listener figures. They were one fifth of what sponsors had been shown."}
+  - {id: F13, known_by: [nadia],         unlock_evidence: E12,  grants_evidence: E14,  text: "You filmed the party in one unbroken clip from 10:00. Vikram first walks onto the terrace at 10:20."}
+  - {id: F14, known_by: [nadia],         unlock_evidence: E14,  grants_evidence: E15,  text: "Zooming into your clip, there is a fresh blue smear on Vikram's right cuff as he arrives."}
+  # Vikram (no confession fact, on purpose)
+  - {id: F15, known_by: [vikram],        unlock_evidence: null, grants_evidence: null, text: "Rhea and Kabir had been fighting all week about something planned for tonight's show."}
+  - {id: F16, known_by: [vikram],        unlock_evidence: E3,   grants_evidence: null, text: "You remember the show on the terrace speakers from about 10:20, and Kabir sounded clear and strong."}   # subtle slip
+  - {id: F17, known_by: [vikram],        unlock_evidence: E6,   grants_evidence: null, text: "At 9:00 Kabir told you he would read the real figures at 10:50. Your investor deal signs tomorrow."}
+  - {id: F18, known_by: [vikram],        unlock_evidence: E14,  grants_evidence: null, text: "You did not reach the terrace until 10:20."}
+  - {id: F19, known_by: [vikram],        unlock_evidence: E15,  grants_evidence: null, text: "The smear on your cuff is paint from the record library door."}
 
-timeline:   # used only by the Truth Replay
-  - {time: "8:45", event: "Dev and Arjun argue in the main hall"}
-  - {time: "8:50", event: "Ishita lends her keycard to Neil; Tara sees it"}
-  - {time: "8:58", event: "Arjun enters the vault with a whisky"}
-  - {time: "9:03", event: "Arjun phones the lab and asks Neil to come"}
-  - {time: "9:05", event: "Neil leaves the lab"}
-  - {time: "9:12", event: "Neil uses Ishita's card and poisons the glass; Ishita is in the front row"}
-  - {time: "9:22", event: "Neil leaves the vault by the service corridor; Tara sees him at 9:24"}
-  - {time: "9:31", event: "Neil returns to the lab"}
-  - {time: "9:50", event: "Ishita finds the body"}
+timeline:
+  - {time: "9:00",  event: "Kabir tells Vikram he will read the real figures on air"}
+  - {time: "9:30",  event: "The record library door frame is painted blue"}
+  - {time: "9:45",  event: "Rhea argues with Kabir"}
+  - {time: "10:05", event: "Sameer slips away to Studio B"}
+  - {time: "10:08", event: "Kabir's last live words; a song block begins"}
+  - {time: "10:12", event: "Vikram enters through the library and strangles Kabir"}
+  - {time: "10:16", event: "Vikram queues an old rehearsal take"}
+  - {time: "10:18", event: "The recording goes on air; Meera hears the cold vanish"}
+  - {time: "10:20", event: "Vikram reaches the terrace with paint on his cuff"}
+  - {time: "10:32", event: "Rhea finds Kabir slumped and leaves"}
+  - {time: "10:45", event: "Vikram gives a toast as the recording ends"}
+  - {time: "10:50", event: "Sameer reports the body"}

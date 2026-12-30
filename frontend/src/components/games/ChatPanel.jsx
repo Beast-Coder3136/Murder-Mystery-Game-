@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/8bit/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/8bit/card";
 import { ScrollArea } from "@/components/ui/8bit/scroll-area";
 
+// Fallbacks until every suspect has a DB avatar_image.
+const DEFAULT_SUSPECT_AVATAR = "/Default_Suspect_avatar.jpg";
+const DETECTIVE_AVATAR = "/detective_image.jpg";
+
 export default function ChatPanel({ gameId, suspect, messagesBySuspect, fetchMessages }) {
   const bottomRef = useRef(null);
 
@@ -20,49 +24,49 @@ export default function ChatPanel({ gameId, suspect, messagesBySuspect, fetchMes
   }, [messagesBySuspect, suspect]);
 
   const messages = suspect ? (messagesBySuspect?.[suspect.key] ?? []) : [];
+  const suspectAvatar = suspect?.avatar_image || DEFAULT_SUSPECT_AVATAR;
 
   return (
     <Card className="flex min-h-0 flex-1 flex-col">
+
       <CardContent font="normal" className="min-h-0 flex-1 pr-1">
         <ScrollArea
           type="always"
           aria-label="Chat history"
-          className="h-[60vh] w-full "
+          className="h-[60vh] w-full"
         >
-          <div className="space-y-3 pr-6 pl-3 ">
+          <div className="space-y-3 py-1 pr-6 pl-3">
             {!suspect ? (
               <p className="text-xs text-muted-foreground">Select a suspect to begin.</p>
             ) : messages.length === 0 ? (
               <p className="text-xs text-muted-foreground">No questions asked yet.</p>
             ) : (
-              messages.map((msg, index) => (
-                <div
-                  key={`${msg.role}-${index}`}
-                  className={
-                    msg.role === "detective"
-                      ? "ml-auto w-fit max-w-[75%]  "
-                      : "mr-auto w-fit max-w-[75%]"
-                  }
-                >
-                  <span className={`mb-1 block text-xs font-light uppercase 
-                  ${msg.role === "detective"? "text-right " : "text-left  " }
-                  `  }
-                  >
-                    {msg.role === "detective" ? "You" : suspect.name}
-                  </span>
-                  <Card
+              messages.map((msg, index) => {
+                const isDetective = msg.role === "detective";
+
+                return (
+                  <div
+                    key={`${msg.role}-${index}`}
                     className={
-                      msg.role === "detective"
-                        ? "bg-card text-muted-foreground text-xs font-normal py-1 px-0"
-                        : "bg-card text-muted-foreground text-xs font-normal py-1 px-0"
+                       
+                      (isDetective ? "flex flex-col max-w-[70%] items-end gap-2 ml-auto" : "flex flex-col max-w-[70%] items-start gap-2 mr-auto")
                     }
                   >
-                    <CardContent font="normal" className="whitespace-pre-wrap  "  >
-                      {msg.content}
-                    </CardContent>
-                  </Card>
-                </div>
-              ))
+                    <img
+                      src={isDetective ? DETECTIVE_AVATAR : suspectAvatar}
+                      aria-hidden="true"
+                      className="size-10 shrink-0 border border-border object-cover"
+                    />
+                    <div className="min-w-0">
+                      <Card className="bg-background text-xs font-normal text-muted-foreground">
+                        <CardContent font="normal" className="whitespace-pre-wrap">
+                          {msg.content}
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+                );
+              })
             )}
             <div ref={bottomRef} aria-hidden="true" />
           </div>

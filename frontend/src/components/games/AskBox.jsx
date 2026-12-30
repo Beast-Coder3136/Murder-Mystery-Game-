@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/8bit/button";
 import { Card, CardContent } from "@/components/ui/8bit/card";
 import { Textarea } from "@/components/ui/8bit/textarea";
+import { Spinner } from "../ui/8bit/spinner";
 
 export default function AskBox({
   suspect,
@@ -25,9 +26,8 @@ export default function AskBox({
   async function handleSubmit(e) {
     e.preventDefault();
     if (!canAsk) return;
-
     const ok = await onAsk(question.trim());
-    if (ok) setQuestion("");
+    setQuestion("");
   }
 
   return (
@@ -49,7 +49,7 @@ export default function AskBox({
               }
             />
             <Button disabled={!canAsk} aria-label="Ask suspect" variant={"default"} className="cursor-pointer bg-primary text-primary-foreground hover:bg-accent  hover:text-accent-foreground" >
-              Ask
+              {asking ? <Spinner variant="diamond" /> : "Ask" }
             </Button>
           </div>
 

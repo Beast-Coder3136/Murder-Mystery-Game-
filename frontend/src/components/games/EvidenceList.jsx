@@ -11,30 +11,32 @@ export default function EvidenceList({ evidence, selectedKey, onSelect }) {
         const selected = item.key === selectedKey;
 
         return (
-            <Card
+          <Card
             key={item.key}
-              onClick={() => onSelect(item.key)}
-              aria-pressed={selected}
-              aria-label={`Present ${item.key}: ${item.description}`}
-              className={
-                selected
-                  ? "bg-accent text-accent-foreground  cursor-pointer "
-                  : "bg-card cursor-pointer text-card-foreground "
-              }
+            onClick={() => onSelect(item.key)}
+            aria-pressed={selected}
+            aria-label={`Present ${item.key}: ${item.description}`}
+            className={
+              selected
+                ? "bg-accent text-accent-foreground  cursor-pointer "
+                : "bg-card cursor-pointer text-card-foreground "
+            }
+          >
+            <CardContent
+              font="normal"
+              className={"text-xs flex flex-col gap-4"}
             >
-              <CardHeader>
-                <CardTitle className={selected ? "text-primary-foreground" : undefined}>
-                  {item.key}
-                  {item.is_key_clue ? " · Key clue" : ""}
-                </CardTitle>
-              </CardHeader>
-              <CardContent
-                font="normal"
-                className={"text-xs"}
+              <div 
+               className={selected ? "text-primary-foreground " : undefined}
               >
+                {item.key}
+                {item.is_key_clue ? " · Key clue" : ""}
+              </div>
+              <div>
                 {item.description}
-              </CardContent>
-            </Card>
+              </div>
+            </CardContent>
+          </Card>
 
         );
       })}

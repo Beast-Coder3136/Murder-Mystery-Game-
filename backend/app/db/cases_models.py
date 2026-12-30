@@ -15,7 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.session import Base  # single Base, defined in session.py
+from db.session import Base  # single Base, defined in session.py
 
 
 def _enum_values(enum_cls: type[enum.Enum]) -> list[str]:
@@ -65,6 +65,7 @@ class Case(Base):
     place: Mapped[str] = mapped_column(Text, nullable=False)
     time_window: Mapped[str] = mapped_column(String(80), nullable=False)  # fuzzy: "9-10pm"
     cause: Mapped[str] = mapped_column(String(120), nullable=False)
+    cover_image: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     motive_options: Mapped[list["MotiveOption"]] = relationship(
         back_populates="case", cascade="all, delete-orphan"
@@ -114,6 +115,7 @@ class Suspect(Base):
     relation: Mapped[str] = mapped_column(String(120), nullable=False)  # link to victim (public)
     personality: Mapped[str] = mapped_column(Text, nullable=False)  # speech style, own prompt only
     cover_story: Mapped[str] = mapped_column(Text, nullable=False)
+    avatar_image: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # No inner_state column: private secrets live ONLY in facts, gated
     # by suspect_facts + unlocks. A text blob here would bypass Rule 1.
 

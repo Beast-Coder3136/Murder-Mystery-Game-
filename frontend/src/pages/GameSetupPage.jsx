@@ -122,9 +122,26 @@ export default function GameSetupPage() {
         </h1>
       </header>
 
+      {/* Cover section: case artwork with slug badge overlaid */}
+      <section aria-label="Case cover" className="mb-8 overflow-hidden border-2 border-border">
+        <div className="relative aspect-video w-full overflow-hidden sm:aspect-[21/9]">
+          <img
+            src={caseItem.cover_image || "/Neon_Noir_Detective_Office.png"}
+            alt={`${titleFromSlug(caseItem.slug)} cover artwork`}
+            className="pixelated h-full w-full object-cover"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"
+            aria-hidden="true"
+          />
+          <div className="absolute bottom-4 left-4">
+            <Badge>{caseItem.slug}</Badge>
+          </div>
+        </div>
+      </section>
+
       <Card>
         <CardHeader>
-          <Badge>{caseItem.slug}</Badge>
           <CardTitle>Case Briefing</CardTitle>
           <CardDescription font="normal">{PLACEHOLDER_SUMMARY}</CardDescription>
         </CardHeader>

@@ -17,19 +17,19 @@ export default function Hero() {
         className="absolute inset-0 h-full w-full object-cover object-[70%_center]"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#14101d] via-[#14101d]/80 to-transparent"
+        className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent"
         aria-hidden="true"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6">
         <div className="max-w-xl">
-          <p className="retro text-xs tracking-widest text-[#e8917a]">
+          <p className="retro text-xl tracking-widest text-foreground ">
             AN INTERACTIVE AI MURDER MYSTERY
           </p>
-          <h1 className="retro mt-4 text-3xl leading-snug text-[#f5ede1] sm:text-4xl lg:text-5xl">
+          <h1 className="retro mt-4 text-2xl leading-snug  sm:text-3xl ">
             EVERY SUSPECT HAS A SECRET.
           </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-[#d8cfc0] sm:text-lg">
+          <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
             Step into a world of deception. Interrogate suspects, uncover hidden
             clues, connect the evidence, and solve the murder.
           </p>
@@ -37,7 +37,7 @@ export default function Hero() {
           <Button
             type="button"
             onClick={scrollToCases}
-            className="mt-8 border-[#e8917a] bg-[#e8917a] px-6 py-3 text-[#14101d] shadow-[4px_4px_0_0_#3b3550] hover:bg-[#f2a48d]"
+            className="mt-8 border-primary bg-primary px-6 py-3 text-primary-foreground shadow-[4px_4px_0_0_var(--border)] hover:bg-primary/90"
           >
             EXPLORE CASE FILES →
           </Button>

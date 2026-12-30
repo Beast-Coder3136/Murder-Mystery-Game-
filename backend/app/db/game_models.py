@@ -19,10 +19,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.cases_models import (  # noqa: F401  (imported so mappers register)
+from db.cases_models import (  # noqa: F401  (imported so mappers register)
     Case, Evidence, Fact, MotiveOption, Suspect,
 )
-from app.db.session import Base
+from db.session import Base
 
 
 def _enum_values(enum_cls: type[enum.Enum]) -> list[str]:
@@ -33,6 +33,7 @@ def _enum_values(enum_cls: type[enum.Enum]) -> list[str]:
 class Difficulty(str, enum.Enum):
     easy = "easy"  # fewer suspects, more questions per round
     hard = "hard"  # more suspects, fewer questions per round
+    noraml = "normal"
 
 
 class GameStatus(str, enum.Enum):

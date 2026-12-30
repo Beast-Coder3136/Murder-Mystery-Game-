@@ -32,6 +32,7 @@ async def getCasesList( db: Session = Depends(get_db) ):
         {
             "id": case.id,
             "slug": case.slug,
+            "cover_image": case.cover_image,
             "victim": case.victim,
             "place": case.place,
             "time_window": case.time_window,

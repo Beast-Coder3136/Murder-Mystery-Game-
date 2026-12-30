@@ -26,26 +26,26 @@ export default function CaseArchive() {
 
   return (
     <section id="case-files" className="mx-auto w-full max-w-7xl scroll-mt-6 px-4 py-16 sm:px-6" aria-label="Available case files">
-      <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <header className="mb-10 flex flex-col items-start   justify-between gap-4">
         <div>
-          <p className="retro text-xs tracking-widest text-[#e8917a]">CASE ARCHIVE</p>
-          <h2 className="retro mt-3 text-2xl text-[#f5ede1] sm:text-3xl">AVAILABLE CASE FILES</h2>
+          <p className="retro text-xs tracking-widest text-accent-foreground">CASE ARCHIVE</p>
+          <h2 className="retro mt-3 text-2xl text-foreground ">AVAILABLE CASE FILES</h2>
         </div>
-        <p className="text-sm text-[#8a8296]">Choose a file to begin the investigation.</p>
+        <p className="text-sm text-muted-foreground">Choose a file to begin the investigation.</p>
       </header>
 
       {loading && (
-        <div className="flex items-center gap-3 py-16 text-[#b8aec4]" role="status">
+        <div className="flex items-center gap-3 py-16 text-muted-foreground" role="status">
           <Spinner />
           <span>Loading cases...</span>
         </div>
       )}
 
       {!loading && error && (
-        <Card className="border-2 border-[#b3261e] bg-[#211C2B] text-[#f5ede1]">
+        <Card className="border-2 border-destructive bg-card text-card-foreground">
           <CardHeader>
-            <CardTitle className="text-[#e8917a]">CASE FILES UNAVAILABLE</CardTitle>
-            <CardDescription font="normal" className="text-[#b8aec4]">
+            <CardTitle className="text-accent">CASE FILES UNAVAILABLE</CardTitle>
+            <CardDescription font="normal" className="text-muted-foreground">
               {error}
             </CardDescription>
           </CardHeader>
@@ -53,7 +53,7 @@ export default function CaseArchive() {
             <Button
               type="button"
               onClick={fetchCases}
-              className="border-[#e8917a] bg-[#e8917a] text-[#14101d] shadow-[3px_3px_0_0_#3b3550] hover:bg-[#f2a48d]"
+              className="border-primary bg-primary text-primary-foreground shadow-[3px_3px_0_0_var(--border)] hover:bg-primary/90"
             >
               TRY AGAIN
             </Button>
@@ -62,11 +62,11 @@ export default function CaseArchive() {
       )}
 
       {!loading && !error && cases.length === 0 && (
-        <Card className="border-2 border-dashed border-[#3b3550] bg-[#211C2B] text-[#f5ede1]">
+        <Card className="border-2 border-dashed border-border bg-card text-card-foreground">
           <CardContent font="normal" className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <FolderSearch className="size-10 text-[#8a8296]" aria-hidden="true" />
-            <p className="retro text-sm text-[#f5ede1]">NO CASE FILES FOUND</p>
-            <p className="max-w-sm text-sm text-[#b8aec4]">
+            <FolderSearch className="size-10 text-muted-foreground" aria-hidden="true" />
+            <p className="retro text-sm text-card-foreground">NO CASE FILES FOUND</p>
+            <p className="max-w-sm text-sm text-muted-foreground">
               The archive is empty for now. New case files will appear here once they are added.
             </p>
           </CardContent>
