@@ -10,19 +10,25 @@ export default function EndRoundPanel({
   onCancel,
   onConfirm,
   confirming,
+  isRound3 = false,
 }) {
   return (
     <Card className="flex min-h-0 flex-1 flex-col">
       <CardHeader>
         <CardTitle>End of Round</CardTitle>
         <p className="mt-1 text-sm text-muted-foreground">
-          Select up to 2 suspects to discard, then confirm — or cancel to
-          keep questioning. Unused questions are lost when the round ends.
+          {isRound3
+            ? "This is the final round. No suspects can be discarded now — confirm to move to the accusation, or cancel to keep questioning."
+            : "Select up to 2 suspects to discard, then confirm — or cancel to keep questioning. Unused questions are lost when the round ends."}
         </p>
       </CardHeader>
 
       <CardContent font="normal" className="flex flex-1 flex-col gap-4">
-        {selectedSuspects.length === 0 ? (
+        {isRound3 ? (
+          <p className="text-sm text-muted-foreground">
+            Discarding is unavailable in the final round.
+          </p>
+        ) : selectedSuspects.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No suspects selected for discard yet.
           </p>

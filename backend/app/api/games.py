@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from core import rules
-from db.cases_models import Case, EvidenceKind
+from db.cases_models import Case, Evidence, EvidenceKind
 from db.game_models import (
     Difficulty,
     Game,
@@ -200,7 +200,7 @@ def fetch_game_state(game_id: uuid.UUID, db: Session = Depends(get_db)):
 
 
 @game_router.post("/{game_id}/end-round")
-def end_round(game_id: uuid.UUID, body: EndRoundRequest | None = None):
+def end_round(game_id: uuid.UUID, body: EndRoundRequest | None = None, db: Session = Depends(get_db)):
     """End the round and apply the requested bulk discards atomically.
 
     Body: {"discard_suspect_ids": [...]} — at most 2 ids, rounds 1-2
@@ -219,14 +219,58 @@ def end_round(game_id: uuid.UUID, body: EndRoundRequest | None = None):
         },
         str(game_id),
     )
+
+    # Enrich the response so the client can update locally in one render
+    # instead of refetching the whole game state. Released cards are full
+    # objects (same shape as fetch_game_state evidence), suspects carry
+    # their post-discard status.
+    released_ids = result.get("routine_evidence_released_ids", [])
+    released_evidence = []
+    if released_ids:
+        by_id = {
+            e.id: e
+            for e in db.scalars(select(Evidence).where(Evidence.id.in_(released_ids)))
+        }
+        released_evidence = [
+            {
+                "id": by_id[eid].id,
+                "key": by_id[eid].key,
+                "description": by_id[eid].description,
+                "kind": by_id[eid].kind.value,
+                "is_key_clue": by_id[eid].is_key_clue,
+                "unlocked_in_round": result.get("current_round"),
+            }
+            for eid in released_ids
+            if eid in by_id
+        ]
+
+    game = db.get(Game, game_id)
+    suspects = (
+        [
+            {
+                "id": gs.suspect.id,
+                "key": gs.suspect.key,
+                "name": gs.suspect.name,
+                "occupation": gs.suspect.occupation,
+                "relation": gs.suspect.relation,
+                "avatar_image": gs.suspect.avatar_image,
+                "status": gs.status.value,
+                "discarded_in_round": gs.discarded_in_round,
+            }
+            for gs in game.game_suspects
+        ]
+        if game
+        else []
+    )
+
     return {
         "game_id": game_id,
         "discarded_suspect_ids": result.get("discarded_suspect_ids", []),
         "phase": result.get("phase"),
         "current_round": result.get("current_round"),
-        "routine_evidence_released_ids": result.get(
-            "routine_evidence_released_ids", []
-        ),
+        "routine_evidence_released_ids": released_ids,
+        "routine_evidence": released_evidence,
+        "suspects": suspects,
         "captains_nudge": result.get("captains_nudge"),
     }
 

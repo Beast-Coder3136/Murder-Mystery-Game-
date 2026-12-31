@@ -18,7 +18,7 @@ if not DB_URL:
     )
 
 
-engine: Engine = create_engine(DB_URL )
+engine: Engine = create_engine(DB_URL, pool_pre_ping=True, pool_recycle=300)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 

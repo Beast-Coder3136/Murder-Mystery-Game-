@@ -26,8 +26,11 @@ export default function AskBox({
   async function handleSubmit(e) {
     e.preventDefault();
     if (!canAsk) return;
-    const ok = await onAsk(question.trim());
-    setQuestion("");
+
+    const text = question.trim();
+    setQuestion(""); // clear immediately — the chat already shows it
+    const ok = await onAsk(text);
+    if (!ok) setQuestion(text); // restore on failure so the player can retry
   }
 
   return (
@@ -45,7 +48,10 @@ export default function AskBox({
                 suspect ? `Ask ${suspect.name}...` : "Select a suspect first"
               }
               disabled={
-                !suspect || suspect.status === "discarded" || questionsLeft <= 0
+                !suspect ||
+                suspect.status === "discarded" ||
+                questionsLeft <= 0 ||
+                asking
               }
             />
             <Button disabled={!canAsk} aria-label="Ask suspect" variant={"default"} className="cursor-pointer bg-primary text-primary-foreground hover:bg-accent  hover:text-accent-foreground" >

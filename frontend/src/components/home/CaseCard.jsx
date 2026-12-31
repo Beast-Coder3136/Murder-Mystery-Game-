@@ -67,6 +67,7 @@ export default function CaseCard({ caseItem }) {
                 {caseItem.suspect_count} suspects
               </span>
             )}
+            
             {caseItem.playtime && (
               <span className="inline-flex items-center gap-1">
                 <Clock className="size-3.5" aria-hidden="true" /> {caseItem.playtime}

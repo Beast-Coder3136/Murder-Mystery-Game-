@@ -37,6 +37,7 @@ export default function GamePage() {
   const error = useGameStore((s) => s.error);
   const fetchGame = useGameStore((s) => s.fetchGame);
   const fetchMessages = useGameStore((s) => s.fetchMessages);
+  const fetchAllMessages = useGameStore((s) => s.fetchAllMessages);
   const askSuspect = useGameStore((s) => s.askSuspect);
   const endRound = useGameStore((s) => s.endRound);
   const accuse = useGameStore((s) => s.accuse);
@@ -52,8 +53,12 @@ export default function GamePage() {
   const [confirmingEndRound, setConfirmingEndRound] = useState(false);
 
   useEffect(() => {
+    // Fire both initial loads in parallel: the grouped-messages call
+    // needs no game state, so waiting for fetchGame first only serialized
+    // two Neon round-trips on every page load.
     fetchGame(gameId);
-  }, [gameId, fetchGame]);
+    fetchAllMessages(gameId);
+  }, [gameId, fetchGame, fetchAllMessages]);
 
   // Finished games (e.g. reopened after accusation): load the verdict.
   const isFinished = status === "finished";
@@ -186,6 +191,7 @@ export default function GamePage() {
   }
 
   const isAccusation = status === "accusation";
+  const isRound3 = currentRound === 3;
 
   const sidebar = (
     <GameSidebar
@@ -197,6 +203,7 @@ export default function GamePage() {
       onOpenNotebook={handleOpenNotebook}
       discardMode={discardMode}
       hideEndRound={isAccusation || isFinished}
+      disableSuspectSelection={discardMode && isRound3}
       onEndRoundClick={handleStartDiscardMode}
     />
   );
@@ -216,6 +223,7 @@ export default function GamePage() {
       onCancel={handleCancelDiscardMode}
       onConfirm={handleConfirmEndRound}
       confirming={confirmingEndRound}
+      isRound3={isRound3}
     />
   ) : (
     <>
@@ -223,7 +231,6 @@ export default function GamePage() {
         gameId={gameId}
         suspect={selectedSuspect}
         messagesBySuspect={messagesBySuspect}
-        fetchMessages={fetchMessages}
       />
       <AskBox
         suspect={selectedSuspect}

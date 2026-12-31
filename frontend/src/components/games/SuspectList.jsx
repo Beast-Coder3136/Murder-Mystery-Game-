@@ -5,6 +5,7 @@ export default function SuspectList({
   selectedKey,
   selectedKeys,
   onSelect,
+  disabled = false,
 }) {
   if (!suspects?.length) {
     return <p className="text-sm text-muted-foreground">No suspects in this game.</p>;
@@ -22,7 +23,7 @@ export default function SuspectList({
             <Button
               type="button"
               onClick={() => onSelect(suspect.key)}
-              disabled={discarded}
+              disabled={discarded || disabled}
               className={
                 "w-full py-4 text-sm font-normal hover:bg-accent cursor-pointer" +
                 (selected

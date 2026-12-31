@@ -9,12 +9,11 @@ import { ScrollArea } from "@/components/ui/8bit/scroll-area";
 const DEFAULT_SUSPECT_AVATAR = "/Default_Suspect_avatar.jpg";
 const DETECTIVE_AVATAR = "/detective_image.jpg";
 
-export default function ChatPanel({ gameId, suspect, messagesBySuspect, fetchMessages }) {
+export default function ChatPanel({ gameId, suspect, messagesBySuspect }) {
   const bottomRef = useRef(null);
 
-  useEffect(() => {
-    if (suspect) fetchMessages(gameId, suspect.id);
-  }, [gameId, suspect, fetchMessages]);
+  // History is preloaded for all suspects by GamePage (fetchAllMessages),
+  // so switching suspects is a local read — no per-switch fetch here.
 
   // Keep the newest message in view when the list grows or suspect changes.
   // ScrollArea owns its viewport internally, so scroll an anchor into view

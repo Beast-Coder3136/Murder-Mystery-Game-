@@ -94,10 +94,12 @@ def ask_suspect_route(game_id: uuid.UUID, body: AskRequest, db: Session = Depend
         }
         newly_granted = [
             {
+                "id": by_id[eid].id,
                 "key": by_id[eid].key,
                 "description": by_id[eid].description,
                 "kind": by_id[eid].kind.value,
                 "is_key_clue": by_id[eid].is_key_clue,
+                "unlocked_in_round": game.current_round,
             }
             for eid in granted_ids
             if eid in by_id
@@ -114,6 +116,41 @@ def ask_suspect_route(game_id: uuid.UUID, body: AskRequest, db: Session = Depend
         "current_round": game.current_round,
         "phase": result.get("phase"),
     }
+
+
+@chat_router.get("/{game_id}/messages/all")
+def get_all_messages(game_id: uuid.UUID, db: Session = Depends(get_db)):
+    """Every suspect's conversation in this game, grouped by suspect key.
+
+    One query for the whole game (ordered by id) grouped in Python, so
+    the frontend loads all histories in a single round-trip on page
+    mount instead of one request per suspect switch.
+    """
+    game = db.get(Game, game_id)
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+
+    key_by_suspect_id = {s.id: s.key for s in game.case.suspects}
+    grouped: dict[str, list] = {key: [] for key in key_by_suspect_id.values()}
+
+    messages = db.scalars(
+        select(Message)
+        .where(Message.game_id == game.id, Message.suspect_id.is_not(None))
+        .order_by(Message.id)
+    ).all()
+    for m in messages:
+        key = key_by_suspect_id.get(m.suspect_id)
+        if key is not None:
+            grouped[key].append(
+                {
+                    "role": m.role.value,
+                    "content": m.content,
+                    "round_no": m.round_no,
+                    "presented_evidence_id": m.presented_evidence_id,
+                }
+            )
+
+    return grouped
 
 
 @chat_router.get("/{game_id}/messages")
@@ -149,7 +186,6 @@ def get_messages(game_id: uuid.UUID, suspect_id: int, db: Session = Depends(get_
 @chat_router.get("/{game_id}/notebook")
 def get_notebook(game_id: uuid.UUID, db: Session = Depends(get_db)):
     """Detective's notebook: every suspect's saved claims, by suspect key.
-
     Claims are per-suspect ledgers (RULES.md 18-19): another suspect's
     claims are never mixed into a prompt, but the detective may compare
     all of them here — that comparison is the game.

@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/8bit/button";
+import { useNavigate } from "react-router-dom";
 
 export default function Hero() {
+  const navigate = useNavigate() 
   function scrollToCases() {
     document.getElementById("case-files")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -36,7 +38,7 @@ export default function Hero() {
 
           <Button
             type="button"
-            onClick={scrollToCases}
+            onClick={()=> navigate("/cases")}
             className="mt-8 border-primary bg-primary px-6 py-3 text-primary-foreground shadow-[4px_4px_0_0_var(--border)] hover:bg-primary/90"
           >
             EXPLORE CASE FILES →

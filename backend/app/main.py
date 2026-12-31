@@ -1,9 +1,9 @@
-from fastapi import FastAPI , Depends 
+from fastapi import FastAPI , Depends , HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from db.session import Base ,engine , get_db 
 from sqlalchemy.orm import Session
 from sqlalchemy import select 
-from db.cases_models import Case
+from db.cases_models import Case, EvidenceKind
 from api.games import game_router
 from api.chat import chat_router
 from api.accuse import accuse_router
@@ -40,6 +40,46 @@ async def getCasesList( db: Session = Depends(get_db) ):
         }
         for case in cases
     ]
+
+
+@app.get("/api/cases/{case_id}/preview")
+async def getCasePreview(case_id: int, db: Session = Depends(get_db)):
+    """Public setup-page preview for one case (no game created).
+
+    Returns only what the setup page may show before a game exists:
+    briefing fields, suspect names/avatars, and the starting hand
+    (routine evidence with release_round == 1 — the same filter
+    create_game uses, so earned/hidden evidence can never leak here).
+    """
+    case = db.get(Case, case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    return {
+        "id": case.id,
+        "slug": case.slug,
+        "cover_image": case.cover_image,
+        "victim": case.victim,
+        "place": case.place,
+        "time_window": case.time_window,
+        "cause": case.cause,
+        "suspects": [
+            {
+                "key": suspect.key,
+                "name": suspect.name,
+                "avatar_image": suspect.avatar_image,
+            }
+            for suspect in case.suspects
+        ],
+        "initial_evidence": [
+            {
+                "key": evidence.key,
+                "description": evidence.description,
+            }
+            for evidence in case.evidence_items
+            if evidence.kind == EvidenceKind.routine and evidence.release_round == 1
+        ],
+    }
 
 
 @app.get("/health")

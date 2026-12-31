@@ -13,6 +13,7 @@ export default function GameSidebar({
   onOpenNotebook,
   discardMode = false,
   hideEndRound = false,
+  disableSuspectSelection = false,
   onEndRoundClick,
 }) {
   return (
@@ -56,6 +57,7 @@ export default function GameSidebar({
               selectedKey={selectedSuspectKey}
               selectedKeys={selectedSuspectKeys}
               onSelect={onSelectSuspect}
+              disabled={disableSuspectSelection}
             />
 
             {!discardMode && !hideEndRound && (

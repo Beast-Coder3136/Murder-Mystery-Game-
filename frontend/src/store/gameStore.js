@@ -123,6 +123,20 @@ export const useGameStore = create((set, get) => ({
     }
   },
 
+  // GET /api/games/{game_id}/messages/all
+  // -> { suspectKey: [{ role, content, round_no, presented_evidence_id }] }
+  // One grouped payload for the whole game, loaded once on page mount so
+  // switching suspects is a local read — no per-switch round-trip.
+  async fetchAllMessages(gameId) {
+    try {
+      const response = await apiClient.get(`/api/games/${gameId}/messages/all`);
+      set({ messagesBySuspect: response.data ?? {} });
+    } catch {
+      // Best-effort preload; per-suspect fetchMessages remains as fallback.
+      set({ messagesBySuspect: {} });
+    }
+  },
+
   // GET /api/games/{game_id}/notebook -> { notebook: { key: [claims] } }
   async fetchNotebook(gameId) {
     try {
@@ -156,6 +170,9 @@ export const useGameStore = create((set, get) => ({
       const data = response.data;
 
       // Append locally so the chat updates instantly without a refetch.
+      // Granted evidence now carries numeric ids (backend includes "id"),
+      // so the whole hand can be maintained locally — no resync needed.
+      const granted = data.newly_granted_evidence ?? [];
       set((state) => ({
         messagesBySuspect: {
           ...state.messagesBySuspect,
@@ -175,13 +192,22 @@ export const useGameStore = create((set, get) => ({
             },
           ],
         },
+        notebook: {
+          ...(state.notebook ?? {}),
+          [suspect.key]: [
+            ...((state.notebook ?? {})[suspect.key] ?? []),
+            ...(data.claims ?? []),
+          ],
+        },
+        evidence: [
+          ...state.evidence.filter((e) => !granted.some((g) => g.id === e.id)),
+          ...granted,
+        ],
         questionsLeft: data.questions_left,
         phase: data.phase ?? state.phase,
         asking: false,
       }));
 
-      // Resync hand (newly granted cards) + claims ledger from the server.
-      await Promise.all([get().fetchGame(gameId), get().fetchNotebook(gameId)]);
       return true;
     } catch (err) {
       const status = err.response?.status;
@@ -201,9 +227,6 @@ export const useGameStore = create((set, get) => ({
   // Atomically discards (max 2, rounds 1-2) + ends the round in one call.
   // Returns the response on success, null on failure (error set for UI).
   async endRound(gameId, discardSuspectIds = []) {
-    // NOTE: do NOT set loading=true here. fetchGame() below guards on it
-    // (returns early while loading), which would silently skip the resync
-    // and leave the UI showing the old round until a manual reload.
     set({ error: "" });
 
     try {
@@ -211,7 +234,30 @@ export const useGameStore = create((set, get) => ({
         discard_suspect_ids: discardSuspectIds,
       });
 
-      await get().fetchGame(gameId);
+      const data = response.data;
+
+      // Apply the enriched response locally — no follow-up fetchGame.
+      // Round/phase come straight from the response; released evidence
+      // objects merge into the hand (deduped by id); suspects replace
+      // wholesale so discarded statuses land immediately.
+      set((state) => ({
+        phase: data.phase ?? state.phase,
+        status: data.phase === "accusation" ? "accusation" : state.status,
+        currentRound: data.current_round ?? state.currentRound,
+        questionsLeft:
+          data.phase === "interrogation"
+            ? state.questionsPerRound || state.questionsLeft
+            : 0,
+        suspects: data.suspects ?? state.suspects,
+        evidence: [
+          ...state.evidence.filter(
+            (e) => !(data.routine_evidence ?? []).some((r) => r.id === e.id),
+          ),
+          ...(data.routine_evidence ?? []),
+        ],
+        game: { ...state.game, status: data.phase ?? state.phase },
+      }));
+
       return response.data;
     } catch {
       set({
