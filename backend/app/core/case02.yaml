@@ -1,0 +1,125 @@
+slug: the-glasshouse-tea
+title: "The Glasshouse Tea"
+victim: "Edmund Vale, 68, retired tea-estate owner"
+place: "The glasshouse at Vale Estate during the winter gala"
+time_window: "Between 7:10 and 7:50 pm"
+cause: "Foxglove poisoning"
+cover_image: "https://res.cloudinary.com/dbg7dvhew/image/upload/v1798825627/case_cover_page_o0jw0x.jpg"
+
+motive_options:
+  - "To stop Edmund exposing altered estate accounts"
+  - "To inherit the tea estate sooner"
+  - "Revenge for a dismissed employee"
+  - "To hide a forged botanical research claim"
+  - "Jealousy over a broken engagement"
+
+solution:
+  killer: theo
+  motive: "To stop Edmund exposing altered estate accounts"
+  key_evidence: [E8, E11, E12, E14]
+
+evidence:
+  E1: {kind: routine, release_round: 1, is_key_clue: false, description: "Gala staff list: Edmund Vale, Mira Vale, Theo Grant, Sana Iqbal, Arjun Vale and Ruth Bell were present at the estate."}
+  E2: {kind: routine, release_round: 1, is_key_clue: false, description: "Glasshouse entry log: Mira's card at 6:58, Sana's card at 7:05 and Ruth's card at 7:20. Theo's card has no entry."}
+  E3: {kind: routine, release_round: 1, is_key_clue: false, description: "Tea service plan: Edmund always received the blue cup. Sana left the tea tray at the serving hatch at 7:03."}
+  E4: {kind: routine, release_round: 1, is_key_clue: false, description: "Edmund's notebook page: 'Check the blue ledger tonight. Ask Theo about the altered totals.'"}
+  E5: {kind: routine, release_round: 2, is_key_clue: false, description: "Potting-shed inventory: one bottle of foxglove tincture was already missing when Ruth checked at 6:40."}
+  E6: {kind: routine, release_round: 2, is_key_clue: false, description: "South-gate intercom record: Arjun arrived at 6:52 with his left hand bandaged."}
+  E7: {kind: routine, release_round: 3, is_key_clue: false, description: "Autopsy: Edmund died from foxglove poisoning between 7:20 and 7:45 pm."}
+
+  E8:  {kind: earned, is_key_clue: true,  description: "Kitchen pass photo: Theo carried Edmund's blue cup toward the glasshouse at 7:12, nine minutes after Sana left the tray at the hatch."}
+  E9:  {kind: earned, is_key_clue: false, description: "Muddy footprint cast: a large work-boot print runs from the glasshouse north door to the potting shed."}
+  E10: {kind: earned, is_key_clue: false, description: "A torn gardening glove embroidered with Mira's initials was found beneath Edmund's bench."}
+  E11: {kind: earned, is_key_clue: true,  description: "Photograph of Edmund's blue ledger: several estate expenses were altered, and the handwriting beside the changes appears to be Theo's."}
+  E12: {kind: earned, is_key_clue: true,  description: "Cup residue test: Edmund's blue cup contains foxglove extract, while the unused white cups are clean."}
+  E13: {kind: earned, is_key_clue: false, description: "The glasshouse north-door latch is loose and its screws are freshly scratched."}
+  E14: {kind: earned, is_key_clue: true,  description: "A blue-dyed glove fragment catches on the foxglove frame. The dye and soil match fresh traces from the north-door path."}
+
+suspects:
+  mira:
+    name: "Mira Vale"
+    occupation: "Head botanist"
+    relation: "Edmund's niece"
+    personality: "Precise, defensive, and reluctant to discuss family business"
+    cover_story: "I was arranging orchids in the glasshouse before dinner."
+    avatar_image: "https://res.cloudinary.com/dbg7dvhew/image/upload/v1798825408/Gemini_Generated_Image_lnpkrw.png"
+
+  theo:
+    name: "Theo Grant"
+    occupation: "Estate manager"
+    relation: "Managed Edmund's estate accounts for twelve years"
+    personality: "Warm, efficient, and always ready to help"
+    cover_story: "I was receiving suppliers by the bar and never entered the glasshouse."
+    avatar_image: "https://res.cloudinary.com/dbg7dvhew/image/upload/v1798825318/Gemini_Generated_Image_1_rstbzj.png"
+
+  sana:
+    name: "Sana Iqbal"
+    occupation: "Chef"
+    relation: "Prepared Edmund's evening tea for six years"
+    personality: "Nervous, observant, and frightened of being blamed"
+    cover_story: "I served the tea tray and returned to the kitchen."
+    avatar_image: "https://res.cloudinary.com/dbg7dvhew/image/upload/v1798825318/Gemini_Generated_Image_2_jbriey.png"
+
+  arjun:
+    name: "Arjun Vale"
+    occupation: "Antique dealer"
+    relation: "Edmund's son"
+    personality: "Sharp-tongued, guarded, and quick to take offense"
+    cover_story: "I arrived late through the south gate and stayed near the entrance."
+    avatar_image: "https://res.cloudinary.com/dbg7dvhew/image/upload/v1798825318/Gemini_Generated_Image_3_hd8v3j.png"
+
+  ruth:
+    name: "Ruth Bell"
+    occupation: "Housekeeper"
+    relation: "Worked for Edmund for twenty years"
+    personality: "Quiet, methodical, and notices small irregularities"
+    cover_story: "I was serving guests and checking the potting-shed inventory."
+    avatar_image: "https://res.cloudinary.com/dbg7dvhew/image/upload/v1798825318/Gemini_Generated_Image_4_aionnv.png"
+
+facts:
+  # Shared public fact
+  - {id: F1,  known_by: [mira, theo], unlock_evidence: null, grants_evidence: null, text: "At 6:45 Edmund told Mira and Theo that he wanted to discuss the estate ledger after the tea service."}
+
+  # Mira
+  - {id: F2,  known_by: [mira], unlock_evidence: E1,  grants_evidence: E10, text: "You tore your glove while pruning beside Edmund's bench before the gala and left it there."}
+  - {id: F3,  known_by: [mira], unlock_evidence: E2,  grants_evidence: E14, text: "At 7:15 you saw Theo come from the glasshouse north door with a wet, blue-stained cuff."}
+  - {id: F4,  known_by: [mira], unlock_evidence: E4,  grants_evidence: E11, text: "Edmund asked you to photograph the blue ledger at 6:40 because several figures did not match the receipts."}
+  - {id: F5,  known_by: [mira], unlock_evidence: E13, grants_evidence: null, text: "The north-door latch was already loose yesterday, and you meant to report it before the gala."}
+
+  # Theo
+  - {id: F6,  known_by: [theo], unlock_evidence: null, grants_evidence: null, text: "Edmund insisted on his usual herbal tea at 7:00 despite the cold evening."}
+  - {id: F7,  known_by: [theo], unlock_evidence: E3,  grants_evidence: null, text: "You remember Sana leaving the tea tray at the serving hatch at about 7:03."}
+  - {id: F8,  known_by: [theo], unlock_evidence: E9,  grants_evidence: null, text: "After seeing the footprint cast, you admit checking the north door at about 7:12 because the wind had picked up."}
+  - {id: F9,  known_by: [theo], unlock_evidence: E12, grants_evidence: null, text: "You swapped Edmund's blue cup, added the foxglove extract, and did it because the audit would have exposed your altered accounts."}
+  - {id: F10, known_by: [theo], unlock_evidence: E11, grants_evidence: null, text: "You altered estate expense entries to cover mounting personal debts, and Edmund discovered the discrepancies tonight."}
+
+  # Sana
+  - {id: F11, known_by: [sana], unlock_evidence: E3,  grants_evidence: E8,  text: "At 7:03 you left the tea tray at the serving hatch and saw Theo take Edmund's blue cup toward the glasshouse."}
+  - {id: F12, known_by: [sana], unlock_evidence: E8,  grants_evidence: E12, text: "You washed the white cups, but Edmund's blue cup came back with a bitter residue, so you set it aside untouched."}
+  - {id: F13, known_by: [sana], unlock_evidence: E2,  grants_evidence: null, text: "At 7:05 you entered the glasshouse to arrange flowers and found Edmund alive, reading beside the bench."}
+
+  # Arjun
+  - {id: F14, known_by: [arjun], unlock_evidence: E6,  grants_evidence: E11, text: "At 6:52 the driver saw you arrive with a bandaged hand. Earlier, Edmund showed you the altered ledger totals and said Theo's handwriting was on them."}
+  - {id: F15, known_by: [arjun], unlock_evidence: E4,  grants_evidence: E14, text: "When you searched near Edmund's bench, you found a blue-dyed glove fragment caught under a loose floorboard."}
+
+  # Ruth
+  - {id: F16, known_by: [ruth], unlock_evidence: E5,  grants_evidence: E9,  text: "At 6:40 you checked the potting-shed inventory and found the foxglove tincture bottle missing."}
+  - {id: F17, known_by: [ruth], unlock_evidence: E2,  grants_evidence: E8,  text: "Your glasshouse card was used at 7:20. At about that time you saw Theo hurrying away from the north-door side of the glasshouse."}
+  - {id: F18, known_by: [ruth], unlock_evidence: E8,  grants_evidence: E12, text: "At 7:30 you collected Edmund's blue cup from the bench and noticed a bitter smell, so you saved it instead of washing it."}
+  - {id: F19, known_by: [ruth], unlock_evidence: E9,  grants_evidence: E13, text: "The fresh footprints run from the north door toward the potting shed, and the door latch screws look newly scratched."}
+  - {id: F20, known_by: [ruth], unlock_evidence: null, grants_evidence: null, text: "Edmund was still alive and drinking tea when you passed the glasshouse shortly after 7:05."}
+
+timeline:
+  - {time: "6:40", event: "Ruth finds the foxglove tincture missing; Edmund asks Mira to photograph the ledger"}
+  - {time: "6:45", event: "Edmund tells Mira and Theo he wants to discuss the ledger after tea"}
+  - {time: "6:52", event: "Arjun arrives through the south gate with a bandaged hand"}
+  - {time: "6:58", event: "Mira enters the glasshouse"}
+  - {time: "7:00", event: "Sana prepares Edmund's blue cup of herbal tea"}
+  - {time: "7:03", event: "Sana leaves the tray at the serving hatch; Theo takes the blue cup"}
+  - {time: "7:05", event: "Sana finds Edmund alive beside the bench"}
+  - {time: "7:12", event: "Theo carries the blue cup toward the glasshouse"}
+  - {time: "7:15", event: "Mira sees Theo leaving the north-door side with a wet, blue-stained cuff"}
+  - {time: "7:20", event: "Ruth sees Theo hurrying away from the north side of the glasshouse"}
+  - {time: "7:30", event: "Ruth retrieves Edmund's blue cup and notices the bitter smell"}
+  - {time: "7:20-7:45", event: "Edmund dies from foxglove poisoning"}
+  - {time: "8:05", event: "Edmund's body is discovered in the glasshouse"}

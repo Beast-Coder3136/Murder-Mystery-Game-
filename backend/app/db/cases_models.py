@@ -60,12 +60,14 @@ class Case(Base):
     __tablename__ = "cases"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    title : Mapped[str] = mapped_column(String(100) , nullable=False)
     slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)  # "case01"
     victim: Mapped[str] = mapped_column(Text, nullable=False)
     place: Mapped[str] = mapped_column(Text, nullable=False)
     time_window: Mapped[str] = mapped_column(String(80), nullable=False)  # fuzzy: "9-10pm"
     cause: Mapped[str] = mapped_column(String(120), nullable=False)
     cover_image: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    
 
     motive_options: Mapped[list["MotiveOption"]] = relationship(
         back_populates="case", cascade="all, delete-orphan"

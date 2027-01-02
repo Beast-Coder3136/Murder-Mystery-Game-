@@ -28,10 +28,12 @@ def store_case(yaml_path: Path = DEFAULT_CASE_PATH) -> int:
         # --- the case row itself ---
         case = Case(
             slug=data["slug"],
+            title=data['title'] ,
             victim=data["victim"],
             place=data["place"],
             time_window=data["time_window"],
             cause=data["cause"],
+            cover_image=data['cover_image']
         )
 
         # --- motive options: YAML gives plain text list, DB needs keys ---
@@ -50,6 +52,7 @@ def store_case(yaml_path: Path = DEFAULT_CASE_PATH) -> int:
                 relation=info["relation"],
                 personality=info["personality"],
                 cover_story=info["cover_story"],
+                avatar_image=info['avatar_image']
             )
             for key, info in data["suspects"].items()
         }
